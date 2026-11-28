@@ -11,7 +11,9 @@ import {
   advanceGtoNode, attachGtoFlop, createGtoRoot, currentGtoNode, followGtoBranch, jumpGtoNode, makeCustomGtoStudy,
   makeGtoStudy, simpleGtoPresetName, traceGtoHistory, type GtoBranch, type GtoNavigation, type GtoNode, type GtoStudy,
 } from './gtoPreflop.ts'
-import { findGtoFlop } from './gtoCatalog.ts'
+import { GtoFlopArchive } from './GtoFlopArchive.tsx'
+import { flopMatchKey, type FlopMatch } from './gtoFlopFormat.ts'
+import { buildFlopMatch, type FlopLaunch } from './gtoFlopMatch.ts'
 import { mixForHand, preflopColors, preflopHands } from './preflop.ts'
 import { builtinPresetKey, usePreflopRanges } from './preflopRepository.tsx'
 import { DecisionSelect, PreflopPresetSelect, PresetDecisionBrowser } from './PreflopRangeViews.tsx'
@@ -212,25 +214,20 @@ function FlopPicker({ board, onFlop }: { board: readonly number[]; onFlop: (card
   </>
 }
 
-function PostflopPanel({ node, street, study, onFlop }: { node: GtoNode; street: GtoStreet; study: GtoStudy; onFlop: (cards: number[]) => void }) {
-  const matchup = gtoMatchup(node.game)!
-  const { headsUp, effectiveStack, players, potType } = matchup
-  const hasBoard = node.game.board.length === 3
-  const canLookUp = study.kind === 'builtin' && headsUp && effectiveStack > 0 && hasBoard
-  const [lookup, setLookup] = useState<{ id: string; status: 'found' | 'missing' | 'unavailable' }>()
-  const [attempt, retry] = useState(0)
-  const status = lookup?.id === node.id ? lookup?.status : undefined
-
+function PostflopPanel({ node, predeal, street, study, userId, onFlop, onSolveFlop }: {
+  node: GtoNode; predeal: GtoNode; street: GtoStreet; study: GtoStudy; userId: string
+  onFlop: (cards: number[]) => void; onSolveFlop: (launch: FlopLaunch) => void
+}) {
+  const { headsUp, effectiveStack, players, potType } = gtoMatchup(node.game)!
+  const [scope, setScope] = useState<{ node: GtoNode; match: FlopMatch | null }>()
+  const match = scope?.node === predeal ? scope.match : undefined
   useEffect(() => {
-    if (!canLookUp) return
-    const controller = new AbortController()
-    void findGtoFlop(study, node, controller.signal).then(solution => {
-      if (!controller.signal.aborted) setLookup({ id: node.id, status: solution ? 'found' : 'missing' })
-    }).catch(() => {
-      if (!controller.signal.aborted) setLookup({ id: node.id, status: 'unavailable' })
-    })
-    return () => controller.abort()
-  }, [attempt, canLookUp, node, study])
+    let current = true
+    void buildFlopMatch(study, predeal).then(match => {
+      if (current) setScope({ node: predeal, match })
+    }).catch(() => { if (current) setScope({ node: predeal, match: null }) })
+    return () => { current = false }
+  }, [study, predeal])
 
   return <section className="panel gto-postflop" aria-label={streetName(street) + ' strategy'}>
     <h2>{streetName(street)}</h2>
@@ -250,25 +247,22 @@ function PostflopPanel({ node, street, study, onFlop }: { node: GtoNode; street:
       })}
     </ul>
     {street === 'flop' && <FlopPicker board={node.game.board} onFlop={onFlop} />}
-    <div className="gto-catalog-status" role="status">
-      {street !== 'flop' ? <p>{streetName(street)} strategy unavailable.</p>
-        : !headsUp ? <p>Multiway flop strategies are unavailable.</p>
-        : effectiveStack === 0 ? <p>The players are all-in. No postflop decision remains.</p>
-        : !hasBoard ? <p>{study.kind === 'custom' ? 'Choose a flop to apply card blockers.' : 'Choose a flop to check the strategy catalog.'}</p>
-        : study.kind === 'custom' ? <p>No stored flop solution is linked to this preset revision.</p>
-        : status === 'found' ? <p>Stored flop solution available in the catalog.</p>
-        : status === 'missing' ? <p>No stored flop solution for this matchup and board.</p>
-        : status === 'unavailable' ? <><p>The private strategy catalog is unavailable.</p>
-          <button type="button" className="button small" onClick={() => { setLookup(undefined); retry(value => value + 1) }}>Retry</button></>
-        : <p>Checking the strategy catalog…</p>}
-    </div>
+    {street === 'flop' && match ? <GtoFlopArchive key={flopMatchKey(match)} match={match} board={node.game.board}
+      userId={userId} chooseBoard={onFlop} onSolveFlop={onSolveFlop} />
+      : <div className="gto-catalog-status" role="status">
+        <p>{street !== 'flop' ? streetName(street) + ' strategy unavailable.'
+          : !headsUp ? 'Multiway flop strategies are unavailable.'
+          : !effectiveStack ? 'The players are all-in. No postflop decision remains.'
+          : match === null ? 'A compatible flop archive needs verified incoming ranges and a rake-free matchup.'
+          : 'Checking the preflop matchup…'}</p>
+      </div>}
   </section>
 }
 
 const comboFormat = new Intl.NumberFormat('en', { maximumFractionDigits: 1 })
 const formatComboMass = (mass: number) => comboFormat.format(mass) + ' weighted combos'
 
-function GtoBrowser({ study }: { study: GtoStudy }) {
+function GtoBrowser({ study, userId, onSolveFlop }: { study: GtoStudy; userId: string; onSolveFlop: (launch: FlopLaunch) => void }) {
   const [navigation, setNavigation] = useState<GtoNavigation>(() => ({ nodes: [createGtoRoot(study)], cursor: 0 }))
   const [hand, setHand] = useState(0)
   const [previewStreet, setPreviewStreet] = useState<'turn' | 'river' | null>(null)
@@ -336,12 +330,13 @@ function GtoBrowser({ study }: { study: GtoStudy }) {
         {street === 'preflop' && <PreflopActions node={node} onAction={follow} />}
       </div>
       {street === 'preflop' ? <GtoStrategyPanel node={node} hand={hand} selectHand={setHand} />
-        : <PostflopPanel node={node} street={street} study={study} onFlop={chooseFlop} />}
+        : <PostflopPanel node={node} predeal={node.game.board.length === 3 ? navigation.nodes[navigation.cursor - 1] : node}
+          street={street} study={study} userId={userId} onFlop={chooseFlop} onSolveFlop={onSolveFlop} />}
     </div>
   </>
 }
 
-export default function GtoLibrary() {
+export default function GtoLibrary({ userId, onSolveFlop }: { userId: string; onSolveFlop: (launch: FlopLaunch) => void }) {
   const [selection, select] = useState(builtinPresetKey(simpleGtoPresetName))
   const { repository, state, builtins, custom, builtin, summary, saved } = usePreflopRanges(selection)
   const activeBuiltin = summary ? undefined : builtin ?? builtins.find(item => item.name === simpleGtoPresetName) ?? builtins[0]
@@ -362,7 +357,7 @@ export default function GtoLibrary() {
       {!!name && <p>{name} · 6-max NLHE{stack !== null && ' · ' + stack + ' bb'}</p>}
       <PreflopPresetSelect builtins={builtins} custom={custom} selected={selected} onSelect={select} label="Library preset" />
     </header>
-    {study && <GtoBrowser key={study.kind === 'custom' ? study.source.presetId + ':' + study.source.revision : selected} study={study} />}
+    {study && <GtoBrowser key={study.kind === 'custom' ? study.source.presetId + ':' + study.source.revision : selected} study={study} userId={userId} onSolveFlop={onSolveFlop} />}
     {document && (study ? <details className="panel preflop-manager">
       <summary>Browse all decisions</summary>
       <PresetDecisionBrowser key={selected} decisions={document.decisions} />

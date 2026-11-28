@@ -16,7 +16,8 @@ const view={filter:newFilter(),
  weights:[new Float64Array(1326),new Float64Array(1326)],rangeP:0,rangeCat:'AKs',rangePresets:['example','example'],viewCat:null,
  game:null,capacityError:null,report:null,node:0,parents:[],worker:null,workerBytes:0,fallback:null,
  active:false,stopRequested:false,generation:0,limit:2000,origin:'',solverStatus:'ready',source:null,solveTargetPercent:null,
- fullReportReady:false,fullReportPromise:null,fullReportResolve:null,fullReportReject:null,detailPending:new Set(),detailWaiters:new Map(),fixedActionWarmup:null,fixedPrunePlanned:null,solveRun:null,solveLog:'',benchmark:null,nodeLocks:[],lockCat:'AKs',studyBaseline:null,selectedLockCombos:new Set(),sampleStudy:null
+ fullReportReady:false,fullReportPromise:null,fullReportResolve:null,fullReportReject:null,detailPending:new Set(),detailWaiters:new Map(),fixedActionWarmup:null,fixedPrunePlanned:null,solveRun:null,solveLog:'',benchmark:null,nodeLocks:[],lockCat:'AKs',studyBaseline:null,selectedLockCombos:new Set(),sampleStudy:null,
+ libraryLaunch:null,libraryRun:null,libraryRequest:null
 };
 function escapeHtml(x){return String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function cardHtml(id){const s=C.cardText(id),suit=s[1];return `<span class="mini-card s-${suit}" title="${s[0]} of ${suitNames[suit]}" aria-label="${s[0]} of ${suitNames[suit]}">${s[0]}</span>`;}
@@ -690,6 +691,8 @@ function makeLocalGame(solveConfig=null){
 }
 function cancel(){
  if($('save-checkpoint'))$('save-checkpoint').disabled=true;
+ view.libraryRequest?.reject(Error('Solve was replaced.'));
+ view.libraryRequest=null;
  if(view.fullReportReject)view.fullReportReject(Error('Solve was replaced.'));
  view.fullReportPromise=null;view.fullReportResolve=null;view.fullReportReject=null;view.detailPending.clear();
  for(const pending of view.detailWaiters.values())pending.reject(Error('Solve was replaced.'));
@@ -725,6 +728,7 @@ function setStatus(text,kind='ready'){
 }
 function clearOutput(){
  clearSolveCompletion();view.activeConfig=null;
+ view.libraryRun=null;$('save-gto-flop').disabled=true;
  view.report=null;view.node=0;view.viewCat=null;view.filter=newFilter();view.solveTargetPercent=null;view.fullReportReady=false;view.detailPending.clear();
  $('chance-profile').hidden=true;
  $('stat-iterations').textContent='0';$('stat-speed').textContent='—';$('stat-time').textContent='—';
@@ -1421,6 +1425,7 @@ function finished(kind,report){
  $('solve').disabled=false;$('stop').disabled=true;
  if(view.fallback){clearTimeout(view.fallback.timer);view.fallback.timer=null;}
  $('save-local').disabled=!view.report;$('save-checkpoint').disabled=!(view.report||view.active);refreshContinue();
+ $('save-gto-flop').disabled=!view.libraryRun||!report?.oopEvBounds||kind==='stopped';
  if(view.report&&!view.benchmark?.running&&!view.sampleStudy?.running)setSolverTab('tree');
  setStatus(kind==='converged'?'TOLERANCE MET':kind==='stopped'?'STOPPED':'ITERATION LIMIT','complete');
  renderTree();
@@ -1473,6 +1478,13 @@ function workerMain(){
   if(m.type==='reset'){job=null;completed=null;return;}
   if(m.type==='stop'){if(job)job.stop=true;return;}
   if(m.type==='checkpoint'){const source=job?.solver||completed;if(source)try{const cp=source.saveCheckpoint();send({type:'checkpoint',checkpoint:cp},[cp.storage.buffer]);}catch(e){send({type:'checkpoint-error',message:e.message});}return;}
+  if(m.type==='gto-flop-export'){
+   try{
+    if(!completed)throw Error('No completed flop solve is available.');
+    send({type:'gto-flop-export',capture:core.makeFlopExport(completed.game)});
+   }catch(error){send({type:'gto-flop-export',error:error.message});}
+   return;
+  }
   if(m.type==='detail'||m.type==='full-report'){
    if(!completed)return;
    try{
@@ -1606,6 +1618,9 @@ function startSolver(checkpoint=null,benchmarkConfig=null,benchmarkLimits=null){
  $('solve').disabled=true;$('stop').disabled=false;$('save-checkpoint').disabled=false;$('stat-backend').textContent='—';setStatus('SOLVING','running');
  renderTree();renderExplorer();
  const cfg=benchmarkConfig?{...benchmarkConfig,...localMemoryLimits(benchmarkConfig.memoryLimitBytes)}:config(),generation=view.generation;view.activeConfig=cfg;
+ const launch=view.libraryLaunch;
+ if(!benchmarkConfig&&launch&&cfg.board.length===3&&cfg.board.every(card=>launch.value.board.includes(card^3)))
+  view.libraryRun={sequence:launch.sequence,target:tol};
  view.solveRun={startedMs:Date.now(),startedIteration:checkpoint?.iteration??0,limit:max};
  const hands=Math.max(view.game.players[0].ids.length,view.game.players[1].ids.length);
  const batch=Math.max(1,Math.min(view.mode==='river'?15:5,Math.floor((view.mode==='river'?900:350)/hands)));
@@ -1631,6 +1646,11 @@ function startSolver(checkpoint=null,benchmarkConfig=null,benchmarkLimits=null){
     if(m.type==='report')updateReport(m.report,'running');
     if(m.type==='detail')acceptNodeDetail(m.id,m.record);
     if(m.type==='full-report')acceptFullReport(m.report);
+    if(m.type==='gto-flop-export'){
+     const pending=view.libraryRequest;view.libraryRequest=null;
+     if(m.error)pending?.reject(Error(m.error));
+     else pending?.resolve(m.capture);
+    }
     if(m.type==='detail-error'){
      if(m.id===undefined)rejectFullReport(Error(m.message));
      else rejectNodeDetail(m.id,Error(m.message));
@@ -1898,6 +1918,49 @@ function checkpointWire(){
   }catch(error){notify('Could not resume checkpoint: '+error.message,'error');}
  };
 }
+function wireFlopLibrary(){
+ window.addEventListener('message',event=>{
+  const message=event.data;
+  if(event.source!==window.parent||event.origin!==new URL(document.baseURI).origin||
+    message?.scope!=='poker-tools-turn-river-lab'||message.type!=='gto-flop-launch'||
+    message.sequence===view.libraryLaunch?.sequence)return;
+  if(view.active||view.benchmark?.running||view.sampleStudy?.running||heuristicPanel?.running()){
+   notify('Finish or cancel the current run before opening a library flop.','warn');return;
+  }
+  const {launch,sequence}=message,{match}=launch;
+  view.libraryLaunch={value:launch,sequence};
+  view.mode='flop';view.slot=0;view.board=launch.board.map(card=>card^3);
+  view.weights=match.ranges.map(range=>Float64Array.from(C.ALL_COMBOS,([a,b])=>range[C.comboId(a^3,b^3)]));
+  view.nodeLocks=[];view.rangePresets=[null,null];view.source=null;
+  $('range-editor').hidden=true;$('street-mode').value='flop';$('pot').value=match.pot;$('stack').value=match.stack;
+  const aggressor=match.path.split('/').findLast(step=>/-(raise|all-in)-/.test(step))?.split('-')[0];
+  $('flop-entry-mode').value=aggressor===match.positions[1]?'ip-aggressor':'normal';
+  showSource();renderBoard();renderRangeTab();invalidate();setSolverTab('solve');
+  notify('GTO Library matchup loaded. Set the betting tree and solve the flop.');
+ });
+ $('save-gto-flop').onclick=async()=>{
+  const run=view.libraryRun,report=view.report;
+  if(!run||!report||view.active)return;
+  const generation=view.generation;
+  $('save-gto-flop').disabled=true;
+  try{
+   notify('Extracting flop decisions…');
+   const {weights0,weights1,...config}=view.activeConfig;
+   const {match}=view.libraryLaunch.value;
+   if(config.pot!==match.pot||config.stack!==match.stack||[weights0,weights1].some((range,p)=>
+    range.some((weight,id)=>{const [a,b]=C.ALL_COMBOS[id];return weight!==match.ranges[p][C.comboId(a^3,b^3)];})))
+    throw Error('The pot, effective stack or ranges differ from the linked preflop history.');
+   const capture=view.worker?await new Promise((resolve,reject)=>{
+    view.libraryRequest={resolve,reject};view.worker.postMessage({type:'gto-flop-export'});
+   }):C.makeFlopExport(view.fallback.solver.game);
+   if(view.generation!==generation)throw Error('Solve was replaced.');
+   const diagnostics={iteration:report.iteration,elapsedMs:report.elapsedMs,exploitability:report.exploitability,
+    ...report.oopEvBounds,evaluation:report.evaluationGame,target:run.target,backend:report.backend??'JavaScript'};
+   notify(await pokerToolsHost.request('save-gto-flop',{capture,config:JSON.parse(JSON.stringify(config)),diagnostics,sequence:run.sequence}));
+  }catch(error){notify('Could not save the flop. '+error.message,'warn');}
+  finally{if(view.generation===generation)$('save-gto-flop').disabled=false;}
+ };
+}
 function storageWire(){refreshSaved();$('save-local').onclick=async()=>{try{notify('Preparing full strategy report for local save…');await ensureFullReport();const d=solutionData();if(!d||view.active)throw Error('Finish or stop the solve first.');const id=new Date().toISOString(),label=d.config.board.join(' ')+' · '+(d.source?.line||d.config.mode)+' · '+d.results.iteration+' iter';await pokerToolsHost.request('save-solution',{id,label,data:d});await refreshSaved();notify('Solution saved in this browser. Export JSON for a portable backup.');}catch(e){notify('Local save unavailable. '+e.message,'warn');}};
  $('load-local').onclick=async()=>{try{const row=await pokerToolsHost.request('load-solution',$('saved-select').value);if(!row)throw Error('Saved solution not found.');restoreSolution(row.data);}catch(e){notify(e.message,'error');}};
  $('delete-local').onclick=async()=>{try{await pokerToolsHost.request('delete-solution',$('saved-select').value);await refreshSaved();notify('Saved solution removed.');}catch(e){notify(e.message,'error');}};
@@ -2104,7 +2167,7 @@ function init(){
   busy:()=>view.active||view.benchmark?.running||view.sampleStudy?.running,createWorker:createSolverWorker,
   format:fmt,escapeHtml,cardText:C.cardText,download:downloadJson,downloadText,
  });
- wire();libWire();storageWire();updateSolverMethod();setSolverTab('solve');renderBoard();renderRangeTab();makeLocalGame();renderExplorer();renderTree();
+ wire();libWire();storageWire();wireFlopLibrary();updateSolverMethod();setSolverTab('solve');renderBoard();renderRangeTab();makeLocalGame();renderExplorer();renderTree();
 }
 init();
 })();

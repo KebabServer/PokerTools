@@ -1,3 +1,4 @@
+import type { FlopLaunch } from './gtoFlopMatch.ts'
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BookOpen, Calculator, ChartColumn, Cpu, Grid3X3, Layers3, Network, NotebookPen, SlidersHorizontal, Spade } from 'lucide-react'
@@ -38,6 +39,7 @@ function tabFromHash() {
 }
 
 function Workspace({ session }: { session: Session }) {
+  const [flopLaunch, setFlopLaunch] = useState<FlopLaunch | null>(null)
   const [tool, setTool] = useState(tabFromHash)
   const [openedTabs, setOpenedTabs] = useState(() => new Set([tool]))
   const [hand, setHand] = useState<SavedHand | null>(null)
@@ -122,7 +124,10 @@ function Workspace({ session }: { session: Session }) {
         <Suspense fallback={<p role="status">Loading preflop viewer…</p>}><PreflopViewer /></Suspense>
       </div>}
       {openedTabs.has('gto-library') && <div hidden={tool !== 'gto-library'}>
-        <Suspense fallback={<p role="status">Loading GTO Library…</p>}><GtoLibrary /></Suspense>
+        <Suspense fallback={<p role="status">Loading GTO Library…</p>}><GtoLibrary userId={session.user.id} onSolveFlop={launch => {
+          setFlopLaunch(launch)
+          window.location.hash = 'solver'
+        }} /></Suspense>
       </div>}
       {openedTabs.has('flop-viewer') && <div hidden={tool !== 'flop-viewer'}>
         <Suspense fallback={<p role="status">Loading flop viewer…</p>}><FlopViewer userId={session?.user.id} /></Suspense>
@@ -131,7 +136,7 @@ function Workspace({ session }: { session: Session }) {
         <Suspense fallback={<p role="status">Loading flop reports…</p>}><FlopReports /></Suspense>
       </div>}
       {openedTabs.has('solver') && <div hidden={tool !== 'solver'}>
-        <Suspense fallback={<p role="status">Loading solver…</p>}><TurnRiverLab userId={session.user.id} /></Suspense>
+        <Suspense fallback={<p role="status">Loading solver…</p>}><TurnRiverLab userId={session.user.id} flopLaunch={flopLaunch} /></Suspense>
       </div>}
       {openedTabs.has('notes') && <div hidden={tool !== 'notes'}>
         <Suspense fallback={<p role="status">Loading notes…</p>}>
