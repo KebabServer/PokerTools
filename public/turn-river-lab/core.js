@@ -2837,7 +2837,7 @@ function createSolverCore() {
     }:read;
   }
 
-  function evaluatePolicy(game,policy,target,mode='profile',records=null,selectedNodeId=null) {
+  function evaluatePolicy(game,policy,target,mode='profile',records=null,selectedNodeId=null,recordStreet=null) {
     const mine=game.players[target],opp=game.players[1-target],n=mine.ids.length;
     const evCutoff=game.equilibrium==='qre'?1e-200:1e-14;
     const kernel={cache:new WeakMap(),cards:new Float64Array(52),weakerCards:new Float64Array(52),equalCards:new Float64Array(52)};
@@ -2853,13 +2853,13 @@ function createSolverCore() {
       if(node.terminal) return terminalCfv(game,node,target,oppReach,null,kernel);
       if(node.chance){
         const out=new Float64Array(n);
-        const groups=!records&&policy.suitIsomorphic?node.isoGroups:null;
+        const groups=(!records||recordStreet==='flop')&&policy.suitIsomorphic?node.isoGroups:null;
         for(const item of groups||node.runouts){
           const outcome=groups?item.representative:item;
           const card=outcome.card??outcome.river;
           const nextOpp=chanceOpponentReach(game,1-target,oppReach,outcome);
           let nextOwn=null;
-          if(records){nextOwn=new Float64Array(n);const allowed=mine.cardAllowed[card];
+          if(records&&!recordStreet){nextOwn=new Float64Array(n);const allowed=mine.cardAllowed[card];
             for(let i=0;i<n;i++)if(allowed[i])nextOwn[i]=ownReach[i];
           }
           const v=visit(outcome.child,nextOpp,nextOwn);
@@ -2872,10 +2872,11 @@ function createSolverCore() {
         }
         return out;
       }
-      if(!records&&node.forcedChild!==undefined)return visit(node.forcedChild,oppReach,ownReach);
+      const retain=records&&(!recordStreet||recordStreet===node.street);
+      if(!retain&&node.forcedChild!==undefined)return visit(node.forcedChild,oppReach,ownReach);
       const a=node.actionCount,regularized=mode==='regularizedBest';
       const probability=policyAccessor(game,policy,node);
-      const capture=!!records&&(selectedNodeId===null||selectedNodeId===id);
+      const capture=!!retain&&(selectedNodeId===null||selectedNodeId===id);
       if(node.p!==target) {
         const out=new Float64Array(n), on=opp.ids.length;
         for(let k=0;k<a;k++) {
@@ -2898,7 +2899,7 @@ function createSolverCore() {
       const acts=[];
       for(let k=0;k<a;k++) {
         let nextOwn=null;
-        if(records) {
+        if(retain) {
           nextOwn=new Float64Array(n);
           for(let i=0;i<n;i++) nextOwn[i]=ownReach[i]*probability(i,k);
         }
@@ -3116,6 +3117,35 @@ function createSolverCore() {
         hand[4][k]=node.actions[k].type==='fold'?0:shifted(hand[4][k]);
     }
     return record;
+  }
+  // Keep only flop records while evaluating the solved continuations at the
+  // original precision. The compact export uses the app's cdhs card order.
+  function makeFlopExport(game){
+    if(game.board.length!==3)throw Error('A flop solve is required.');
+    const policy=evaluationPolicy(game),records=[],nodes=[];
+    for(const player of [0,1])evaluatePolicy(game,policy,player,'profile',records,null,'flop');
+    const get=id=>game.nodeAt?game.nodeAt(id):game.nodes[id];
+    const canonicalId=id=>{const [a,b]=ALL_COMBOS[id];return comboId(a^3,b^3);};
+    function collect(id){
+      const node=get(id),record=records[id];
+      if(!record||node.street!=='flop')throw Error('The solve is missing a flop decision.');
+      const index=nodes.length,offset=game.pot/2+node.c[node.p];
+      const entry={player:node.p,pot:node.pot,committed:node.c.slice(),actions:[],
+        rows:record.hands.map(([hand,,,mix,evs])=>[canonicalId(hand),mix,
+          evs.map((ev,k)=>ev===null?null:node.actions[k].type==='fold'?0:Math.abs(ev+offset)<1e-9?0:ev+offset)])
+          .sort((a,b)=>a[0]-b[0])};
+      nodes.push(entry);
+      entry.actions=node.actions.map(action=>{
+        const child=get(action.child);
+        const next=child.terminal?'fold':child.chance
+          ?child.c.every(total=>total===game.stack)?'runout':'turn':collect(child.id);
+        return {kind:action.type,label:action.label,total:action.total,paid:action.increment,next};
+      });
+      return index;
+    }
+    collect(game.root);
+    return {board:game.board.map(card=>card^3),pot:game.pot,stack:game.stack,nodes,
+      ranges:game.players.map(player=>player.ids.map((id,i)=>[canonicalId(id),player.priors[i]*player.rawTotal]).sort((a,b)=>a[0]-b[0]))};
   }
   function oopEvBounds(game,br0,br1){
     const offset=game.pot/2;
@@ -3510,7 +3540,7 @@ function createSolverCore() {
   }
   return {RANKS,SUITS,CATEGORY_RANKS,ALL_COMBOS,CATEGORY_IDS,cardId,cardText,rank,comboId,comboCategory,
     boardMask,turnMask,flopMask,boardCombos,compatible,straightHigh,evaluate7,fiveCardCategory,showdownScores,drawPublicChance,buildTree,buildTurnRiverTree,buildFlopTurnRiverTree,makeGame,frequencyStreets,parseFrequencyIncrements,
-    terminalCfv,compatibilityMass,rangeValue,averagePolicy,evaluatePolicy,makeReport,makeNodeReport,makeSummary,makeConvergenceCheck,gameSignature,CFRSolver,
+    terminalCfv,compatibilityMass,rangeValue,averagePolicy,evaluatePolicy,makeReport,makeNodeReport,makeFlopExport,makeSummary,makeConvergenceCheck,gameSignature,CFRSolver,
     currentPolicy,currentProbability,rangeWideActionFrequencies,accumulate,traverseCfr,logitResponse,suitPermutations,QRE_PROBABILITY_FLOOR,storagePrecisions};
 }
 if(typeof window!=='undefined') window.createSolverCore=createSolverCore;

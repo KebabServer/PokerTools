@@ -164,3 +164,27 @@ body:has(.gto-flop-dialog[open]) { overflow: hidden; }
   .gto-actions { margin-top: 9px; gap: 8px; }
   .gto-postflop { padding: 10px; }
 }
+
+.gto-flop-archive, .gto-flop-study, .gto-flop-quality {
+  display: grid;
+  gap: .65rem;
+  min-width: 0;
+}
+.gto-flop-quality small, .gto-flop-data small { color: var(--muted); }
+.gto-flop-controls { display: flex; gap: .4rem; flex-wrap: wrap; align-items: end; }
+.gto-flop-controls > label { min-width: 0; }
+.gto-flop-controls input { width: 6rem; }
+.gto-flop-controls [aria-current="step"] { font-weight: 700; }
+.gto-flop-study h3 { margin: 0; font-size: 1rem; }
+.gto-flop-data { overflow-x: auto; max-width: 100%; }
+.gto-flop-data table { border-collapse: collapse; width: 100%; }
+.gto-flop-data td, .gto-flop-data th {
+  text-align: left;
+  padding: .35rem;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+  font-size: .75rem;
+}
+.gto-flop-data small { display: block; }
+.gto-flop-storage { font-size: .85rem; }
+.gto-flop-storage summary { cursor: pointer; padding: .35rem 0; }
