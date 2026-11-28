@@ -6,6 +6,7 @@ import { Replayer } from './Replayer.tsx'
 import { EquityCalculator } from './EquityCalculator.tsx'
 import { Library } from './Library.tsx'
 import { Settings } from './Settings.tsx'
+import { PreflopRepositoryProvider } from './preflopRepository.tsx'
 import { SignIn } from './SignIn.tsx'
 import { calculationLibrary, handLibrary, supabase, type SavedCalculation, type SavedHand } from './library.ts'
 import { noteIdFromHref } from './noteMarkdown.ts'
@@ -113,6 +114,7 @@ function Workspace({ session }: { session: Session }) {
         })}
       </nav>
     </header>
+    <PreflopRepositoryProvider active={tool === 'preflop' || tool === 'gto-library'}>
     <main className={tool === 'equity' ? 'main-wrap equity-view' : 'main-wrap'} data-tool={tool}>
       <div hidden={tool !== 'replayer'}><Replayer key={handVersion} userId={session?.user.id} initialHand={hand} deletedHandId={deletedHandId} /></div>
       <div hidden={tool !== 'equity'}><EquityCalculator key={calculationVersion} userId={session?.user.id} initialCalculation={calculation} deletedCalculationId={deletedCalculationId} /></div>
@@ -140,6 +142,7 @@ function Workspace({ session }: { session: Session }) {
         removeCalculation={removeCalculation} signingOut={signingOut} flushNotes={() => flushNotes.current?.()} />}
       {tool === 'settings' && <Settings email={session.user.email} signOut={signOut} signingOut={signingOut} />}
     </main>
+    </PreflopRepositoryProvider>
   </>
 }
 

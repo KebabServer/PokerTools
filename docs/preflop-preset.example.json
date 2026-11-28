@@ -1,0 +1,91 @@
+{
+  "format": "PokerTools-preflop",
+  "version": 1,
+  "comboOrder": "cdhs-low-major-v1",
+  "preset": {
+    "name": "Example squeeze tree",
+    "description": "Partial six-max strategy for testing range imports.",
+    "source": "Manually authored example",
+    "config": {
+      "players": 6,
+      "stackBb": 100,
+      "smallBlind": 1,
+      "bigBlind": 2,
+      "anteBb": 0.1,
+      "rakePercent": null,
+      "rakeCapBb": null,
+      "betting": "2.5 bb open, 11 bb squeeze, 26 bb 4-bet."
+    }
+  },
+  "decisions": [
+    {
+      "label": "UTG opens",
+      "actor": "UTG",
+      "history": [],
+      "basis": "conditional",
+      "actions": [
+        { "move": { "kind": "raise", "toBb": 2.5 }, "range": "AA:50, AKs:25, KK" },
+        { "move": { "kind": "fold" }, "range": "72o" }
+      ]
+    },
+    {
+      "label": "MP versus UTG open",
+      "actor": "MP",
+      "history": [{ "actor": "UTG", "move": { "kind": "raise", "toBb": 2.5 } }],
+      "basis": "absolute",
+      "actions": [
+        { "move": { "kind": "call", "toBb": 2.5 }, "range": "88, 99:60" },
+        { "move": { "kind": "fold" }, "range": "72o" }
+      ]
+    },
+    {
+      "label": "CO squeeze",
+      "actor": "CO",
+      "history": [
+        { "actor": "UTG", "move": { "kind": "raise", "toBb": 2.5 } },
+        { "actor": "MP", "move": { "kind": "call", "toBb": 2.5 } }
+      ],
+      "basis": "conditional",
+      "actions": [
+        { "move": { "kind": "raise", "toBb": 11 }, "range": "AsKs:45, QQ+" },
+        { "move": { "kind": "call", "toBb": 2.5 }, "range": "AKs:50, 99" }
+      ]
+    },
+    {
+      "label": "UTG versus CO squeeze",
+      "actor": "UTG",
+      "history": [
+        { "actor": "UTG", "move": { "kind": "raise", "toBb": 2.5 } },
+        { "actor": "MP", "move": { "kind": "call", "toBb": 2.5 } },
+        { "actor": "CO", "move": { "kind": "raise", "toBb": 11 } },
+        { "actor": "BTN", "move": { "kind": "fold" } },
+        { "actor": "SB", "move": { "kind": "fold" } },
+        { "actor": "BB", "move": { "kind": "fold" } }
+      ],
+      "basis": "conditional",
+      "actions": [
+        { "move": { "kind": "raise", "toBb": 26 }, "range": "AA:50, KK" },
+        { "move": { "kind": "call", "toBb": 11 }, "range": "AsAh:40, AKs" }
+      ]
+    },
+    {
+      "label": "CO versus UTG 4-bet",
+      "actor": "CO",
+      "history": [
+        { "actor": "UTG", "move": { "kind": "raise", "toBb": 2.5 } },
+        { "actor": "MP", "move": { "kind": "call", "toBb": 2.5 } },
+        { "actor": "CO", "move": { "kind": "raise", "toBb": 11 } },
+        { "actor": "BTN", "move": { "kind": "fold" } },
+        { "actor": "SB", "move": { "kind": "fold" } },
+        { "actor": "BB", "move": { "kind": "fold" } },
+        { "actor": "UTG", "move": { "kind": "raise", "toBb": 26 } },
+        { "actor": "MP", "move": { "kind": "fold" } }
+      ],
+      "basis": "conditional",
+      "actions": [
+        { "move": { "kind": "all-in", "toBb": 99.9 }, "range": "AA, AsKs:50" },
+        { "move": { "kind": "call", "toBb": 26 }, "range": "QQ:50" }
+      ]
+    }
+  ]
+}

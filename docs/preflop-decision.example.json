@@ -1,0 +1,23 @@
+{
+  "format": "PokerTools-preflop",
+  "version": 1,
+  "comboOrder": "cdhs-low-major-v1",
+  "decisions": [
+    {
+      "label": "BB versus SB limp",
+      "actor": "BB",
+      "history": [
+        { "actor": "UTG", "move": { "kind": "fold" } },
+        { "actor": "MP", "move": { "kind": "fold" } },
+        { "actor": "CO", "move": { "kind": "fold" } },
+        { "actor": "BTN", "move": { "kind": "fold" } },
+        { "actor": "SB", "move": { "kind": "call", "toBb": 1 } }
+      ],
+      "basis": "conditional",
+      "actions": [
+        { "move": { "kind": "check" }, "range": "A5s:50, 88" },
+        { "move": { "kind": "raise", "toBb": 3.5 }, "range": "AA, AKs, A5s:50" }
+      ]
+    }
+  ]
+}

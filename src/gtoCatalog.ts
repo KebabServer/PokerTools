@@ -15,6 +15,7 @@ export type GtoFlopReference = {
 }
 
 export async function findGtoFlop(study: GtoStudy, node: GtoNode, signal: AbortSignal): Promise<GtoFlopReference | null> {
+  if (study.kind !== 'builtin') return null
   if (!supabase) throw new Error('The strategy catalog is unavailable.')
   if (!node.parentId || node.game.board.length !== 3) return null
   const source = study.source

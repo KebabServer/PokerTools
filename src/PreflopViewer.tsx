@@ -1,10 +1,12 @@
-import { Fragment, useEffect, useState } from 'react'
+import { Fragment, useState, type ReactNode } from 'react'
 import {
-  mixBackground, mixForHand, parsePreflopPresets, preflopColors, preflopHands, preflopPositionRows, preflopSpotGroups, preflopStudyPath,
+  mixBackground, mixForHand, preflopColors, preflopHands, preflopPositionRows, preflopSpotGroups,
   type PreflopPreset, type PreflopSpot,
 } from './preflop.ts'
-import { readStudyFile } from './studyFiles.ts'
 import { PreflopHandGrid } from './PreflopHandGrid.tsx'
+import { builtinPresetKey, usePreflopRanges } from './preflopRepository.tsx'
+import { PreflopPresetSelect, PresetDecisionBrowser } from './PreflopRangeViews.tsx'
+import { PreflopRangeManager } from './PreflopRangeManager.tsx'
 
 const percent = new Intl.NumberFormat('en', { style: 'percent', maximumFractionDigits: 1 })
 const colorLegend = [
@@ -58,11 +60,9 @@ function SpotMatrix({ stage, preset, hand, spotId, onChange }: {
   </section>
 }
 
-function RangeViewer({ presets }: { presets: PreflopPreset[] }) {
-  const [presetIndex, setPreset] = useState(0)
+function RangeViewer({ preset, presetSelect }: { preset: PreflopPreset; presetSelect: ReactNode }) {
   const [spotId, setSpot] = useState(preflopPositionRows[0].opening.id)
   const [handIndex, setHand] = useState(0)
-  const preset = presets[presetIndex]
   const actions = preset.ranges.get(spotId) ?? []
   const selectedMix = mixForHand(actions, handIndex)
   const total = selectedMix.reduce((sum, item) => sum + item.frequency, 0)
@@ -89,11 +89,7 @@ function RangeViewer({ presets }: { presets: PreflopPreset[] }) {
       </p>}
     </div>
     <div className="preflop-controls">
-      <label>Preset
-        <select aria-label="Range preset" value={presetIndex} onChange={event => setPreset(Number(event.target.value))}>
-          {presets.map((item, index) => <option key={item.name} value={index}>{item.name}</option>)}
-        </select>
-      </label>
+      {presetSelect}
       <label>Spot
         <select aria-label="Spot" value={spotId} onChange={event => setSpot(event.target.value)}>
           {preflopSpotGroups.map(group => <optgroup key={group.label} label={group.label}>
@@ -115,29 +111,30 @@ function RangeViewer({ presets }: { presets: PreflopPreset[] }) {
 }
 
 export default function PreflopViewer() {
-  const [presets, setPresets] = useState<PreflopPreset[] | null>()
-  const [attempt, retry] = useState(0)
-
-  useEffect(() => {
-    const controller = new AbortController()
-    async function load() {
-      try {
-        const data = parsePreflopPresets(await readStudyFile(preflopStudyPath, controller.signal))
-        if (!controller.signal.aborted) setPresets(data)
-      } catch {
-        if (!controller.signal.aborted) setPresets(null)
-      }
-    }
-    void load()
-    return () => controller.abort()
-  }, [attempt])
+  const [selected, select] = useState('')
+  const { repository, state, builtins, custom, builtin, summary, saved } = usePreflopRanges(selected)
+  const activeBuiltin = summary ? undefined : builtin ?? builtins[0]
+  const key = summary?.id ?? (activeBuiltin ? builtinPresetKey(activeBuiltin.name) : '')
+  const presetSelect = <PreflopPresetSelect builtins={builtins} custom={custom} selected={key} onSelect={select} />
 
   return <div className="preflop-viewer">
-    {presets ? <RangeViewer presets={presets} /> : <>
-      {presets === undefined ? <p role="status">Loading preflop ranges…</p> : <div className="preflop-load-error">
-        <p className="error" role="alert">Couldn’t load the preflop ranges.</p>
-        <button type="button" className="button" onClick={() => { setPresets(undefined); retry(count => count + 1) }}>Retry</button>
-      </div>}
+    {activeBuiltin ? <RangeViewer preset={activeBuiltin} presetSelect={presetSelect} /> : <>
+      {saved ? <PresetDecisionBrowser key={saved.id} decisions={saved.decisions} />
+        : summary ? saved === null ? <div className="preflop-load-error">
+          <p className="error" role="alert">Couldn’t load the selected preset.</p>
+          <button className="button small" onClick={() => repository.load(summary)}>Retry preset</button>
+        </div> : <p role="status">Loading preset…</p>
+        : state.builtins === undefined ? <p role="status">Loading preflop ranges…</p> : null}
+      <div className="preflop-controls">{presetSelect}</div>
     </>}
+    {(state.customProblem || state.builtins === null) && <div className="preflop-load-error preflop-details">
+      <p className="error" role="status">{state.customProblem ? 'Couldn’t load custom preflop presets.' : 'Couldn’t load the built-in preflop presets.'}</p>
+      <button type="button" className="button small" onClick={repository.refresh}>Retry</button>
+    </div>}
+    <details className="panel preflop-manager">
+      <summary>Import / Manage Ranges</summary>
+      <PreflopRangeManager key={key} repository={repository} builtin={activeBuiltin} saved={saved} onSelect={select}
+        cloudReady={!!state.custom && !state.customProblem} />
+    </details>
   </div>
 }

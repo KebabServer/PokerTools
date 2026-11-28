@@ -54,7 +54,7 @@ export const preflopColors = {
   unlisted: '#3a3a3a',
 }
 
-function colorForAction(label: string) {
+export function colorForAction(label: string) {
   if (label === 'Fold' || label.endsWith('/F')) return preflopColors.fold
   if (label === 'All In' || label.endsWith('/AI')) return preflopColors.allIn
   if (label === 'Call' || /^R[23](?:\.\d+)?bb\/C$/.test(label)) return preflopColors.call
@@ -66,17 +66,32 @@ export const preflopHands = gridHands.flat()
 const handIndices = new Map(preflopHands.map((hand, index) => [hand, index]))
 const combosPerHand = Array<number>(preflopHands.length).fill(0)
 export const preflopComboOrder = 'cdhs-low-major-v1'
+export const legacyPreflopComboOrder = 'cdhs-high-major-v1'
 export const preflopCombos: readonly (readonly [number, number])[] = deck.flatMap(low =>
   deck.slice(low + 1).map(high => [low, high] as const))
 const exportIndexByCombo = Uint16Array.from(preflopCombos, ([low, high]) => high * (high - 1) / 2 + low)
 const handByExportIndex = new Uint8Array(preflopCombos.length)
+export const preflopCombosByHand = preflopHands.map(() => [] as number[])
 
 // The TSV groups by higher card. PokerTools' internal exact ranges group by lower card.
 preflopCombos.forEach(([low, high], index) => {
   const hand = handIndices.get(startingHandName(low, high))!
   handByExportIndex[exportIndexByCombo[index]] = hand
   combosPerHand[hand]++
+  preflopCombosByHand[hand].push(index)
 })
+
+export function summarizePreflopCombos(vector: Float64Array) {
+  return Float64Array.from(preflopCombosByHand, indices => indices.reduce((sum, i) => sum + vector[i], 0) / indices.length)
+}
+
+export function preflopComboIndex(a: number, b: number) {
+  const low = Math.min(a, b), high = Math.max(a, b)
+  return low * (103 - low) / 2 + high - low - 1
+}
+
+export const fromLegacyPreflopOrder = (vector: ArrayLike<number>) =>
+  Float64Array.from(exportIndexByCombo, index => vector[index])
 
 function readFrequencies(vector: string) {
   const values = vector.trim().split(/\s+/)
@@ -84,14 +99,14 @@ function readFrequencies(vector: string) {
   const totals = new Float64Array(preflopHands.length)
   const exportFrequencies = new Float64Array(preflopCombos.length)
   for (const [index, value] of values.entries()) {
-    const frequency = Number(value)
+    const frequency = value ? Number(value) : NaN
     if (!Number.isFinite(frequency) || frequency < 0 || frequency > 1) throw new Error('Invalid combo frequency.')
     exportFrequencies[index] = frequency
     totals[handByExportIndex[index]] += frequency
   }
   return {
     frequencies: totals.map((sum, hand) => sum / combosPerHand[hand]),
-    comboFrequencies: Float64Array.from(exportIndexByCombo, index => exportFrequencies[index]),
+    comboFrequencies: fromLegacyPreflopOrder(exportFrequencies),
   }
 }
 

@@ -1,0 +1,51 @@
+.preflop-manager { padding: 12px; margin-top: 13px; }
+.preflop-manager > summary, .preflop-decision-history > summary { cursor: pointer; font-weight: 650; padding-block: 7px; }
+.preflop-manager > summary { font-size: .95rem; }
+.preflop-manager-body, .preflop-edit-section, .preflop-action-edit, .preflop-edit-box, .preflop-import-input, .preflop-import-preview {
+  display: grid; gap: 9px; min-width: 0;
+}
+.preflop-manager-body { margin-top: 8px; }
+.preflop-manager p, .custom-decision-view p { font-size: .83rem; overflow-wrap: anywhere; }
+.preflop-manager small { color: var(--muted); font-size: .75rem; }
+.preflop-toolbar, .preflop-combo-select { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.preflop-toolbar .button[aria-pressed="true"], .preflop-combo-select .button[aria-pressed="true"] {
+  color: var(--accent); border-color: var(--accent); background: #29443b;
+}
+.preflop-fields, .preflop-metadata-summary { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px; }
+.preflop-fields > .preflop-full-width { grid-column: 1 / -1; }
+.preflop-fields input, .preflop-fields select, .preflop-fields textarea, .preflop-edit-section label, .preset-decision-browser label { min-width: 0; }
+.preflop-fields textarea, .preflop-edit-box textarea { resize: vertical; }
+.preflop-fields input[type="file"] { width: 100%; font-size: .8rem; }
+.preflop-fields .preflop-inline-button { justify-self: start; }
+.preflop-preset-select select, .gto-decision-jump select { min-width: 0; width: 100%; }
+.gto-heading .preflop-preset-select, .gto-decision-jump { width: min(100%, 28rem); margin-block: 7px; }
+.preflop-checkbox { display: flex; align-items: center; gap: 8px; overflow-wrap: anywhere; }
+.preflop-checkbox input { width: 16px; height: 16px; flex: none; margin: 0; accent-color: var(--accent); }
+.preflop-edit-box, .preflop-preview-preset { padding: 10px; border: 1px solid var(--border); border-radius: 10px; }
+.preflop-import-input { margin: 0; padding: 0; border: 0; justify-items: stretch; }
+.preflop-import-input > .button { justify-self: start; }
+.preflop-import-preview { padding-top: 8px; border-top: 1px solid var(--border); }
+.preflop-import-rows, .preflop-combo-readout { display: grid; gap: 8px; list-style: none; padding: 0; margin: 8px 0 0; }
+.preflop-import-rows li, .preflop-combo-readout li { display: grid; gap: 2px; font-size: .8rem; overflow-wrap: anywhere; }
+.preflop-import-rows li + li { border-top: 1px solid var(--border); padding-top: 7px; }
+.preflop-import-rows span, .preflop-combo-readout span, .preflop-metadata-summary dt { color: var(--muted); }
+.preflop-metadata-summary { margin: 8px 0; font-size: .83rem; overflow-wrap: anywhere; }
+.preflop-metadata-summary dd { margin: 2px 0 0; }
+.preflop-decision-history { margin-top: 4px; min-width: 0; }
+.preflop-decision-history > summary { font-size: .83rem; }
+.preflop-decision-history label + label, .preflop-decision-history .preflop-toolbar { margin-top: 7px; }
+.preset-decision-browser { display: grid; gap: 8px; margin-top: 8px; }
+.preset-decision-browser > label { width: min(100%, 28rem); }
+.custom-decision-view, .preflop-editor-layout { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 10px; align-items: start; }
+.custom-decision-view .review-panel h2 { overflow-wrap: anywhere; }
+.gto-strategy-title > span { text-align: right; overflow-wrap: anywhere; }
+
+@media (max-width: 760px) {
+  .custom-decision-view, .preflop-editor-layout { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 470px) {
+  .preflop-fields { grid-template-columns: minmax(0, 1fr); }
+  .preflop-manager { padding: 8px; }
+  .preflop-edit-box, .preflop-preview-preset { padding: 8px; }
+  .preflop-load-error { flex-wrap: wrap; }
+}

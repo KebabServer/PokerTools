@@ -1,5 +1,7 @@
 import { supabase } from './library.ts'
 import { createSolverStorage } from './turnRiverLab/storage.ts'
+import { getSavedPreflop, listSavedPreflopPage } from './preflopRepository.tsx'
+import { preflopPresetFile } from './preflopImport.ts'
 
 const cloudCollections = [
   { key: 'hands', table: 'saved_hands', columns: 'id,title,notes,hand_data,created_at,updated_at', limit: 100, label: 'saved hands' },
@@ -49,6 +51,18 @@ export async function prepareBackup(userId: string, signal: AbortSignal, onProgr
       return data
     })
   }
+
+  await addCollection('preflopPresets', 'custom preflop presets', async after => {
+    const summaries = await listSavedPreflopPage(after, signal, 5)
+    const page = []
+    for (const { id } of summaries ?? []) {
+      checkAbort()
+      const preset = await getSavedPreflop(id, signal)
+      page.push({ id, revision: preset.revision, configurationFingerprint: preset.configurationFingerprint,
+        strategyFingerprint: preset.strategyFingerprint, ...preflopPresetFile(preset) })
+    }
+    return page
+  })
 
   const solver = createSolverStorage(userId)
   try {

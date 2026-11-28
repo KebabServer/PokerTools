@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react'
+import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight, Plus, RotateCcw, X } from 'lucide-react'
 import { cardText, deck, suits } from './cards.ts'
 import { PlayingCard } from './PlayingCard.tsx'
@@ -8,12 +8,14 @@ import {
   type GtoGameState, type GtoMove, type GtoStreet,
 } from './gtoGame.ts'
 import {
-  advanceGtoNode, attachGtoFlop, createGtoRoot, currentGtoNode, followGtoBranch, jumpGtoNode, makeGtoStudy,
-  simpleGtoPresetName, type GtoBranch, type GtoNavigation, type GtoNode, type GtoStudy,
+  advanceGtoNode, attachGtoFlop, createGtoRoot, currentGtoNode, followGtoBranch, jumpGtoNode, makeCustomGtoStudy,
+  makeGtoStudy, simpleGtoPresetName, traceGtoHistory, type GtoBranch, type GtoNavigation, type GtoNode, type GtoStudy,
 } from './gtoPreflop.ts'
-import { findGtoFlop, studyFingerprint } from './gtoCatalog.ts'
-import { mixForHand, parsePreflopPresets, preflopColors, preflopHands, preflopStudyPath } from './preflop.ts'
-import { readStudyFile } from './studyFiles.ts'
+import { findGtoFlop } from './gtoCatalog.ts'
+import { mixForHand, preflopColors, preflopHands } from './preflop.ts'
+import { builtinPresetKey, usePreflopRanges } from './preflopRepository.tsx'
+import { DecisionSelect, PreflopPresetSelect, PresetDecisionBrowser } from './PreflopRangeViews.tsx'
+import { fromLegacyPreset } from './preflopImport.ts'
 import './gto-library.css'
 
 const percent = new Intl.NumberFormat('en', { style: 'percent', maximumFractionDigits: 1 })
@@ -118,7 +120,8 @@ function GtoStrategyPanel({ node, hand, selectHand }: { node: GtoNode; hand: num
   return <section className="panel preflop-chart gto-strategy" aria-label="Preflop strategy">
     <div className="gto-strategy-title">
       <h2>{node.game.actor ? node.game.actor + ' strategy' : 'Preflop strategy'}</h2>
-      {strategy.status === 'available' && <span>{strategy.spot.split('/')[0] === '2Bet' ? 'RFI' : strategy.spot.split('/')[0].replace('Bet', '-bet')}</span>}
+      {strategy.status === 'available' && <span>{'presetId' in strategy.source ? strategy.spot
+        : strategy.spot.split('/')[0] === '2Bet' ? 'RFI' : strategy.spot.split('/')[0].replace('Bet', '-bet')}</span>}
     </div>
     {strategy.status === 'missing' && <p className="gto-source-note">{strategy.reason}</p>}
     <PreflopHandGrid actions={actions} hand={hand} onHandChange={selectHand} />
@@ -133,8 +136,11 @@ function GtoStrategyPanel({ node, hand, selectHand }: { node: GtoNode; hand: num
     </div>
     {strategy.status === 'available' && <div className="gto-strategy-notes">
       {strategy.basis === 'opening-range' && <p>Range percentages use the opening range. The matrix shows the original export.</p>}
+      {strategy.basis === 'conditional' && <p>Conditional action probabilities.</p>}
+      {strategy.basis === 'absolute' && <p>Absolute range weights.</p>}
       {strategy.basis === 'unverified' && <p>The source row is shown as exported. Incoming range frequencies are unavailable.</p>}
-      {strategy.overlapping && <p>Some exported combo totals exceed 100%. Range-wide frequencies are unavailable.</p>}
+      {strategy.overlapping && <p>{strategy.basis === 'absolute' ? 'Absolute weights exceed the known incoming range.'
+        : 'Some exported combo totals exceed 100%.'} Range-wide frequencies are unavailable.</p>}
       {strategy.hasUnmapped && <p>Some exported labels require a different decision context.</p>}
     </div>}
   </section>
@@ -210,7 +216,7 @@ function PostflopPanel({ node, street, study, onFlop }: { node: GtoNode; street:
   const matchup = gtoMatchup(node.game)!
   const { headsUp, effectiveStack, players, potType } = matchup
   const hasBoard = node.game.board.length === 3
-  const canLookUp = headsUp && effectiveStack > 0 && hasBoard
+  const canLookUp = study.kind === 'builtin' && headsUp && effectiveStack > 0 && hasBoard
   const [lookup, setLookup] = useState<{ id: string; status: 'found' | 'missing' | 'unavailable' }>()
   const [attempt, retry] = useState(0)
   const status = lookup?.id === node.id ? lookup?.status : undefined
@@ -248,7 +254,8 @@ function PostflopPanel({ node, street, study, onFlop }: { node: GtoNode; street:
       {street !== 'flop' ? <p>{streetName(street)} strategy unavailable.</p>
         : !headsUp ? <p>Multiway flop strategies are unavailable.</p>
         : effectiveStack === 0 ? <p>The players are all-in. No postflop decision remains.</p>
-        : !hasBoard ? <p>Choose a flop to check the strategy catalog.</p>
+        : !hasBoard ? <p>{study.kind === 'custom' ? 'Choose a flop to apply card blockers.' : 'Choose a flop to check the strategy catalog.'}</p>
+        : study.kind === 'custom' ? <p>No stored flop solution is linked to this preset revision.</p>
         : status === 'found' ? <p>Stored flop solution available in the catalog.</p>
         : status === 'missing' ? <p>No stored flop solution for this matchup and board.</p>
         : status === 'unavailable' ? <><p>The private strategy catalog is unavailable.</p>
@@ -312,6 +319,16 @@ function GtoBrowser({ study }: { study: GtoStudy }) {
         }}><RotateCcw size={16} /></button>
       </div>
     </div>
+    {study.kind === 'custom' && study.decisions.size > 0 && <div className="gto-decision-jump">
+      <DecisionSelect label="Jump to decision" decisions={[...study.decisions.values()]}
+        selected={study.decisions.get(node.id + ':' + node.game.actor)?.id ?? ''} onSelect={id => {
+          const decision = [...study.decisions.values()].find(item => item.id === id)
+          if (decision?.history) {
+            setNavigation(traceGtoHistory(study, decision.history))
+            setPreviewStreet(null)
+          }
+        }} />
+    </div>}
     <BettingHistory navigation={navigation} jump={jump} />
     <div className="gto-layout">
       <div className="panel gto-play">
@@ -325,34 +342,42 @@ function GtoBrowser({ study }: { study: GtoStudy }) {
 }
 
 export default function GtoLibrary() {
-  const [study, setStudy] = useState<GtoStudy | null>()
-  const [attempt, retry] = useState(0)
-  useEffect(() => {
-    const controller = new AbortController()
-    async function load() {
-      try {
-        const text = await readStudyFile(preflopStudyPath, controller.signal)
-        const preset = parsePreflopPresets(text).find(item => item.name === simpleGtoPresetName)
-        if (!preset) throw new Error('The GTO Wizard Simple preset is missing.')
-        const fingerprint = await studyFingerprint(text)
-        if (!controller.signal.aborted) setStudy(makeGtoStudy(preset, fingerprint))
-      } catch {
-        if (!controller.signal.aborted) setStudy(null)
-      }
-    }
-    void load()
-    return () => controller.abort()
-  }, [attempt])
+  const [selection, select] = useState(builtinPresetKey(simpleGtoPresetName))
+  const { repository, state, builtins, custom, builtin, summary, saved } = usePreflopRanges(selection)
+  const activeBuiltin = summary ? undefined : builtin ?? builtins.find(item => item.name === simpleGtoPresetName) ?? builtins[0]
+  const isSimple = activeBuiltin?.name === simpleGtoPresetName
+  const rawBuiltin = useMemo(() => activeBuiltin && !isSimple ? fromLegacyPreset(activeBuiltin) : undefined, [activeBuiltin, isSimple])
+  const fingerprint = state.builtins?.fingerprint
+  const study = useMemo(() => saved ? makeCustomGtoStudy(saved)
+    : activeBuiltin && isSimple && fingerprint ? makeGtoStudy(activeBuiltin, fingerprint) : null,
+  [saved, activeBuiltin, isSimple, fingerprint])
+  const document = saved ?? rawBuiltin
+  const selected = summary?.id ?? (activeBuiltin ? builtinPresetKey(activeBuiltin.name) : '')
+  const stack = summary?.metadata.config.stackBb ?? (isSimple ? 100 : null)
+  const name = summary?.metadata.name ?? (isSimple ? 'GTO Wizard Simple' : activeBuiltin?.name)
 
   return <div className="gto-library">
     <header className="gto-heading">
       <h1>GTO Library</h1>
-      <p>GTO Wizard Simple · 6-max NLHE · 100 bb</p>
+      {!!name && <p>{name} · 6-max NLHE{stack !== null && ' · ' + stack + ' bb'}</p>}
+      <PreflopPresetSelect builtins={builtins} custom={custom} selected={selected} onSelect={select} label="Library preset" />
     </header>
-    {study ? <GtoBrowser study={study} />
-      : study === null ? <div className="preflop-load-error">
-        <p className="error" role="alert">Couldn’t load the Simple preflop preset.</p>
-        <button type="button" className="button" onClick={() => { setStudy(undefined); retry(count => count + 1) }}>Retry</button>
-      </div> : <p role="status">Loading preflop ranges…</p>}
+    {study && <GtoBrowser key={study.kind === 'custom' ? study.source.presetId + ':' + study.source.revision : selected} study={study} />}
+    {document && (study ? <details className="panel preflop-manager">
+      <summary>Browse all decisions</summary>
+      <PresetDecisionBrowser key={selected} decisions={document.decisions} />
+    </details> : <>
+      <p className="preflop-note">Tree replay needs a known stack, blinds and ante at the supported chip precision. The recorded decisions are available below.</p>
+      <PresetDecisionBrowser key={selected} decisions={document.decisions} />
+    </>)}
+    {summary && saved === null && <div className="preflop-load-error">
+      <p className="error" role="alert">Couldn’t load the selected preset.</p>
+      <button type="button" className="button small" onClick={() => repository.load(summary)}>Retry preset</button>
+    </div>}
+    {((summary && saved === undefined) || (!study && !document && state.builtins === undefined)) && <p role="status">Loading preflop ranges…</p>}
+    {(state.customProblem || state.builtins === null) && <div className="preflop-load-error preflop-details">
+      <p className="error" role="status">{state.customProblem ? 'Couldn’t load custom preflop presets.' : 'Couldn’t load the built-in preflop presets.'}</p>
+      <button type="button" className="button small" onClick={repository.refresh}>Retry</button>
+    </div>}
   </div>
 }

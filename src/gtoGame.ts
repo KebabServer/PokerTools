@@ -13,6 +13,7 @@ export type GtoGameConfig = {
   stack: number
   smallBlind: number
   bigBlind: number
+  ante?: number
   rake: { percent: number; cap: number } | null
 }
 
@@ -61,7 +62,8 @@ export type GtoGameState = {
 const postflopOrder = ['SB', 'BB', 'UTG', 'MP', 'CO', 'BTN'] as const
 const bbNumber = new Intl.NumberFormat('en', { maximumFractionDigits: 2 })
 const chips = (n: number) => Number.isSafeInteger(n) && n > 0
-const potFor = (players: readonly GtoPlayer[]) => players.reduce((total, p) => total + p.contributed, 0)
+const potFor = (players: readonly GtoPlayer[], config: GtoGameConfig) =>
+  players.reduce((total, p) => total + p.contributed, (config.ante ?? 0) * players.length)
 export const gtoPlayer = (game: GtoGameState, position: GtoPosition) => game.players[preflopPositions.indexOf(position)]
 export const activeGtoPlayers = (game: GtoGameState) => game.players.filter(player => !player.folded)
 export const gtoMoveKey = (move: GtoMove) => move.kind === 'raise' ? 'raise-' + move.to : move.kind
@@ -69,15 +71,17 @@ export const formatGtoBb = (amount: number, config: GtoGameConfig) =>
   bbNumber.format(amount / config.unitsPerBb) + ' bb'
 
 export function startGtoGame(config = simpleGtoConfig, stacks: Partial<Record<GtoPosition, number>> = {}): GtoGameState {
+  const ante = config.ante ?? 0
   if (!chips(config.stack) || !chips(config.unitsPerBb) || !chips(config.smallBlind) || !chips(config.bigBlind) ||
-      config.smallBlind >= config.bigBlind || config.bigBlind !== config.unitsPerBb) throw new Error('Invalid game configuration.')
+      config.smallBlind >= config.bigBlind || config.bigBlind !== config.unitsPerBb ||
+      !Number.isSafeInteger(ante) || ante < 0) throw new Error('Invalid game configuration.')
   const players = preflopPositions.map(position => {
     const starting = stacks[position] ?? config.stack
     const blind = position === 'SB' ? config.smallBlind : position === 'BB' ? config.bigBlind : 0
-    if (!chips(starting) || starting <= blind) throw new Error('Starting stack must cover the blind.')
-    return { position, stack: starting - blind, contributed: blind, folded: false, actedAt: null }
+    if (!chips(starting) || starting <= blind + ante) throw new Error('Starting stack must cover the blind and ante.')
+    return { position, stack: starting - blind - ante, contributed: blind, folded: false, actedAt: null }
   })
-  return { config, street: 'preflop', phase: 'betting', actor: 'UTG', players, pot: potFor(players),
+  return { config, street: 'preflop', phase: 'betting', actor: 'UTG', players, pot: potFor(players, config),
     wager: config.bigBlind, minRaise: config.bigBlind, history: [], board: [] }
 }
 
@@ -122,7 +126,7 @@ export function playGtoMove(game: GtoGameState, move: GtoMove): GtoGameState {
   const next = active.length > 1
     ? [...players.slice(index + 1), ...players.slice(0, index + 1)].find(needsAction)
     : undefined
-  if (next) return { ...game, actor: next.position, players, pot: potFor(players), wager, minRaise, history }
+  if (next) return { ...game, actor: next.position, players, pot: potFor(players, game.config), wager, minRaise, history }
 
   // A wager no other player matched returns to the bettor before the pot carries forward.
   const [largest, second] = [...players].sort((a, b) => b.contributed - a.contributed)
@@ -130,7 +134,7 @@ export function playGtoMove(game: GtoGameState, move: GtoMove): GtoGameState {
   if (unmatched > 0) players = players.map(seat => seat === largest
     ? { ...seat, stack: seat.stack + unmatched, contributed: second.contributed } : seat)
   const uncontested = active.length === 1
-  return { ...game, actor: null, players, pot: potFor(players), wager: second.contributed,
+  return { ...game, actor: null, players, pot: potFor(players, game.config), wager: second.contributed,
     minRaise, history, street: uncontested ? 'preflop' : 'flop',
     phase: uncontested ? 'uncontested' : 'awaiting-flop' }
 }

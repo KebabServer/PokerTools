@@ -95,7 +95,7 @@ function Backup({ userId, flushNotes, signingOut }: {
 
   return <section className="panel review-panel">
     <h2>Backup</h2>
-    <p>Save a JSON copy of your hands, equity calculations, notes, and imported flops. Solver solutions are included from this browser.</p>
+    <p>Save a JSON copy of your hands, equity calculations, notes, custom preflop presets, and imported flops. Solver solutions are included from this browser.</p>
     <div className="backup-actions">
       {download && !signingOut && <a className="button primary" href={download.url} download={download.filename}>Download backup</a>}
       <button className={'button' + (download ? '' : ' primary')} disabled={!!progress || signingOut} onClick={() => void prepare()}>
