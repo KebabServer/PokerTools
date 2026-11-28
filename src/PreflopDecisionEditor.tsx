@@ -5,7 +5,7 @@ import {
   buildEditableAction, exactComboText, frequencyBases, historyText, isPreflopBasis, isPreflopPosition, parseHistoryLines,
   readStrategyMove, type EditableAction, type EditableDecision, type FrequencyBasis, type StrategyMove,
 } from './preflopCustom.ts'
-import { formatWeightedPreflopRange, parseActionWeights, type PreflopVectorOrder } from './preflopImport.ts'
+import { formatWeightedPreflopRange, parseActionWeights, type PreflopVectorOrder, type PreflopWeightFormat } from './preflopImport.ts'
 import { preflopPercent } from './PreflopRangeViews.tsx'
 
 export type DecisionFieldsValue = {
@@ -87,6 +87,15 @@ export function ComboOrderSelect({ value, onChange }: { value: PreflopVectorOrde
   </label>
 }
 
+export function RangeWeightSelect({ value, onChange }: { value: PreflopWeightFormat; onChange: (value: PreflopWeightFormat) => void }) {
+  return <label>Notation weights
+    <select aria-label="Notation weights" value={value} onChange={event => onChange(event.target.value === 'fraction' ? 'fraction' : 'percent')}>
+      <option value="percent">Percentages (0–100)</option>
+      <option value="fraction">Fractions (0–1)</option>
+    </select>
+  </label>
+}
+
 function toggleSelection(values: Set<number>, value: number) {
   const result = new Set(values)
   if (!result.delete(value)) result.add(value)
@@ -115,6 +124,7 @@ export function PreflopDecisionEditor({ initial, onSave, onCancel }: {
   const [combos, setCombos] = useState(new Set<number>())
   const [frequency, setFrequency] = useState('100')
   const [pasted, setPasted] = useState('')
+  const [weightFormat, setWeightFormat] = useState<PreflopWeightFormat>('percent')
   const [order, setOrder] = useState<PreflopVectorOrder>(preflopComboOrder)
   const [problem, setProblem] = useState('')
   const [message, setMessage] = useState('')
@@ -173,7 +183,7 @@ export function PreflopDecisionEditor({ initial, onSave, onCancel }: {
 
   async function copyRange() {
     if (!current) return
-    const text = formatWeightedPreflopRange(current.data.comboFrequencies)
+    const text = formatWeightedPreflopRange(current.data.comboFrequencies, weightFormat)
     setPasted(text)
     setProblem('')
     try {
@@ -260,12 +270,14 @@ export function PreflopDecisionEditor({ initial, onSave, onCancel }: {
           <details className="preflop-decision-history">
             <summary>Copy / paste range</summary>
             <label>Range notation or vector
-              <textarea aria-label="Range notation or vector" rows={3} value={pasted} onChange={event => setPasted(event.target.value)} placeholder="AA, KK, AKs, A5s:50" />
+              <textarea aria-label="Range notation or vector" rows={3} value={pasted} onChange={event => setPasted(event.target.value)}
+                placeholder={weightFormat === 'fraction' ? '2d2c: 0.079, 6d6c: 1.000' : 'AA, KK, AKs, A5s:50'} />
             </label>
+            <RangeWeightSelect value={weightFormat} onChange={setWeightFormat} />
             <ComboOrderSelect value={order} onChange={setOrder} />
             <div className="preflop-toolbar">
               <button className="button small" type="button" onClick={() => void copyRange()}>Copy notation</button>
-              <button className="button small" type="button" onClick={() => run(() => { changeVector(parseActionWeights(pasted, order)); setMessage('Range applied to ' + current.data.label + '.') })}>Apply pasted range</button>
+              <button className="button small" type="button" onClick={() => run(() => { changeVector(parseActionWeights(pasted, order, weightFormat)); setMessage('Range applied to ' + current.data.label + '.') })}>Apply pasted range</button>
             </div>
           </details>
         </div>

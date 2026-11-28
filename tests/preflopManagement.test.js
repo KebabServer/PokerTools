@@ -51,6 +51,22 @@ test('notation expands class ranges and preserves suit-specific weights when cop
   assert.throws(() => parseWeightedPreflopRange('AsAs'), /Duplicate card/)
 })
 
+test('fraction notation preserves exact combos and leaves existing percentage and vector imports intact', () => {
+  const sample = '2d2c: 0.079,2h2c: 0.079,5c4c: 0.398,6d6c: 1.000,Kc6c: 0.001\nAsKs:25%'
+  const vector = parseActionWeights(sample, legacyPreflopComboOrder, 'fraction')
+  assert.equal(vector[combo('2c2d')], 0.079)
+  assert.equal(vector[combo('5c4c')], 0.398)
+  assert.equal(vector[combo('6d6c')], 1)
+  assert.equal(vector[combo('Kc6c')], 0.001)
+  assert.equal(vector[combo('Kh6h')], 0)
+  assert.equal(vector[asKs], 0.25)
+  assert.deepEqual(parseWeightedPreflopRange(formatWeightedPreflopRange(vector, 'fraction'), 'fraction'), vector)
+  assert.deepEqual(parseActionWeights(JSON.stringify([...vector]), preflopComboOrder, 'fraction'), vector)
+  assert.equal(parseActionWeights('6d6c: 1.000', preflopComboOrder)[combo('6d6c')], 0.01)
+  assert.throws(() => parseWeightedPreflopRange('AsAh:1.001', 'fraction'), /fraction from 0 to 1/)
+  assert.throws(() => parseWeightedPreflopRange('AsAh:0.4, AhAs:0.5', 'fraction'), /Conflicting weights/)
+})
+
 test('preset JSON export and database transport preserve identifiers, configuration, and exact Float64 vectors', () => {
   const original = example()
   const co = original.decisions[2]

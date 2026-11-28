@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { preflopComboOrder } from './preflop.ts'
 import { historySummary, readPresetMetadata, validatePreset, type PresetDocument, type SavedPreflop } from './preflopCustom.ts'
-import { hasOverlappingSource, parseActionWeights, readPreflopImport, type PreflopVectorOrder } from './preflopImport.ts'
-import { ComboOrderSelect, DecisionFields, initialDecisionFields, initialMoveFields, makeDraftAction, makeDraftDecision, MoveFields } from './PreflopDecisionEditor.tsx'
+import { hasOverlappingSource, parseActionWeights, readPreflopImport, type PreflopVectorOrder, type PreflopWeightFormat } from './preflopImport.ts'
+import { ComboOrderSelect, DecisionFields, initialDecisionFields, initialMoveFields, makeDraftAction, makeDraftDecision, MoveFields, RangeWeightSelect } from './PreflopDecisionEditor.tsx'
 import type { PreflopRepository } from './preflopRepository.tsx'
 import { orderDecisions } from './PreflopRangeViews.tsx'
 
@@ -19,6 +19,7 @@ export function PreflopRangeImporter({ repository, target, onDone, onCancel }: {
   const [fields, setFields] = useState(initialDecisionFields)
   const [move, setMove] = useState(initialMoveFields)
   const [order, setOrder] = useState<PreflopVectorOrder>(preflopComboOrder)
+  const [weightFormat, setWeightFormat] = useState<PreflopWeightFormat>('percent')
   const [preview, setPreview] = useState<Candidate[]>()
   const [include, setInclude] = useState(new Set<string>())
   const [completed, setCompleted] = useState<string[]>([])
@@ -42,7 +43,7 @@ export function PreflopRangeImporter({ repository, target, onDone, onCancel }: {
       if (source === 'single') {
         if (!input.trim()) throw new Error('Choose a vector file or paste a range.')
         const metadata = existing?.metadata ?? readPresetMetadata({ name })
-        const action = makeDraftAction(move, parseActionWeights(input, order))
+        const action = makeDraftAction(move, parseActionWeights(input, order, weightFormat))
         documents = [{ metadata, decisions: [makeDraftDecision(fields, [action], crypto.randomUUID())] }]
       } else documents = readPreflopImport(input, existing?.metadata)
       for (const document of documents) validatePreset(document)
@@ -114,14 +115,18 @@ export function PreflopRangeImporter({ repository, target, onDone, onCancel }: {
           <input type="file" accept=".tsv,.txt,.json,.csv" onChange={event => { setFile(event.currentTarget.files?.[0]); invalidate() }} />
         </label>
         {!file && <label className="preflop-full-width">Paste range data
-          <textarea aria-label="Paste range data" rows={4} value={text} placeholder={source === 'single' ? 'AA, KK, AKs, A5s:50' : 'Paste PokerTools preset JSON or TSV'}
+          <textarea aria-label="Paste range data" rows={4} value={text}
+            placeholder={source === 'single' ? weightFormat === 'fraction' ? '2d2c: 0.079, 6d6c: 1.000' : 'AA, KK, AKs, A5s:50' : 'Paste PokerTools preset JSON or TSV'}
             onChange={event => { setText(event.target.value); invalidate() }} />
         </label>}
         {file && <button type="button" className="button small preflop-inline-button" onClick={() => { setFile(undefined); invalidate() }}>Remove file</button>}
         {source === 'single' && !append && <label>New preset name
           <input maxLength={120} value={name} onChange={event => { setName(event.target.value); invalidate() }} />
         </label>}
-        {source === 'single' && <ComboOrderSelect value={order} onChange={value => { setOrder(value); invalidate() }} />}
+        {source === 'single' && <>
+          <RangeWeightSelect value={weightFormat} onChange={value => { setWeightFormat(value); invalidate() }} />
+          <ComboOrderSelect value={order} onChange={value => { setOrder(value); invalidate() }} />
+        </>}
       </div>
       {source === 'single' && <>
         <DecisionFields value={fields} onChange={value => { setFields(value); invalidate() }} />

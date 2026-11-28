@@ -12,6 +12,7 @@ import {
 
 export const preflopFileFormat = 'PokerTools-preflop'
 export type PreflopVectorOrder = typeof preflopComboOrder | typeof legacyPreflopComboOrder
+export type PreflopWeightFormat = 'percent' | 'fraction'
 
 export function readPreflopVector(value: unknown, order: PreflopVectorOrder) {
   if (!Array.isArray(value) || value.length !== preflopCombos.length) throw new Error('Expected 1,326 combo values.')
@@ -23,15 +24,19 @@ export function readPreflopVector(value: unknown, order: PreflopVectorOrder) {
   return order === legacyPreflopComboOrder ? fromLegacyPreflopOrder(vector) : vector
 }
 
-export function parseWeightedPreflopRange(text: string) {
+export function parseWeightedPreflopRange(text: string, weightFormat: PreflopWeightFormat = 'percent') {
   const tokens = text.trim().replace(/[–—]/g, '-').replace(/\s*([-:])\s*/g, '$1').split(/[\s,]+/).filter(Boolean)
   const vector = new Float64Array(preflopCombos.length)
   const provided = new Uint8Array(vector.length)
   for (const token of tokens) {
-    const match = /^([^:]+)(?::((?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?)%?)?$/i.exec(token)
-    if (!match) throw new Error('Invalid weight in ' + token + '. Use a percentage such as A5s:50.')
-    const value = match[2] === undefined ? 1 : Number(match[2]) / 100
-    if (!Number.isFinite(value) || value < 0 || value > 1) throw new Error('Use a percentage from 0 to 100 in ' + token + '.')
+    const match = /^([^:]+)(?::((?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?)(%)?)?$/i.exec(token)
+    if (!match) throw new Error('Invalid weight in ' + token + '.')
+    const usePercent = weightFormat === 'percent' || match[3] === '%'
+    const max = usePercent ? 100 : 1
+    const weight = match[2] === undefined ? max : Number(match[2])
+    if (!Number.isFinite(weight) || weight < 0 || weight > max)
+      throw new Error('Use a ' + (usePercent ? 'percentage from 0 to 100' : 'fraction from 0 to 1') + ' in ' + token + '.')
+    const value = weight / max
     for (const { cards: [low, high] } of parseRange(match[1]).combos) {
       const index = preflopComboIndex(low, high)
       if (provided[index] && vector[index] !== value) throw new Error('Conflicting weights for ' + exactComboText(index) + '.')
@@ -42,9 +47,10 @@ export function parseWeightedPreflopRange(text: string) {
   return vector
 }
 
-export function formatWeightedPreflopRange(vector: Float64Array) {
+export function formatWeightedPreflopRange(vector: Float64Array, weightFormat: PreflopWeightFormat = 'percent') {
   function token(name: string, frequency: number) {
     if (frequency === 1) return name
+    if (weightFormat === 'fraction') return name + ':' + frequency
     // Keep ordinary percentages readable. Preset JSON is the lossless vector export.
     return name + ':' + Number((frequency * 100).toPrecision(15)).toString()
   }
@@ -55,7 +61,7 @@ export function formatWeightedPreflopRange(vector: Float64Array) {
   }).join(', ')
 }
 
-export function parseActionWeights(text: string, order: PreflopVectorOrder) {
+export function parseActionWeights(text: string, order: PreflopVectorOrder, weightFormat: PreflopWeightFormat = 'percent') {
   const source = text.trim()
   if (source.startsWith('[')) {
     let vector: unknown
@@ -64,7 +70,7 @@ export function parseActionWeights(text: string, order: PreflopVectorOrder) {
   }
   if (source && /^[\d.,\s+eE-]+$/.test(source))
     return readPreflopVector(source.split(/[\s,]+/).filter(Boolean).map(Number), order)
-  return parseWeightedPreflopRange(source)
+  return parseWeightedPreflopRange(source, weightFormat)
 }
 
 type BasicStrategy = { label: string; move: StrategyMove }

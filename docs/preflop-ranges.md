@@ -39,6 +39,8 @@ Card IDs run from 0 through 51, with ranks `23456789TJQKA` and suits `cdhs` with
 
 Notation also supports combinations such as `77+`, `A5s-A2s`, and `KQo`. A suffix such as `:50` assigns 50%. Unweighted tokens assign 100%. Unspecified combinations receive zero for that action. Overlapping tokens with different weights produce a validation error. Use JSON export to preserve the exact floating-point vector when frequencies need more precision than displayed percentages.
 
+For decimal weights such as `2d2c: 0.079, 6d6c: 1.000`, select **Fractions (0–1)** under **Notation weights** in **Copy / paste range** or **Single action (text, vector)**. The example assigns 7.9% and 100% to those exact combos. An explicit `%` suffix still indicates a percentage. **Copy notation** uses the selected format. Numeric vectors and preset JSON keep their usual formats.
+
 ## Frequency basis and missing data
 
 - **Conditional probabilities** describe each action for an exact hand at that decision. To get the outgoing range, the GTO browser multiplies the probability by the known incoming combo weight.
