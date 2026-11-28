@@ -1,5 +1,7 @@
 # Preflop range presets
 
+The current Preflop Viewer shows the built-in presets in its read-only layout. Saved custom presets are available in **GTO Library → My presets** and in the Library backup. The editing steps below describe the earlier range manager. The file format still describes exported presets and the examples.
+
 Open **Import / Manage Ranges** below the Preflop Viewer. Choose a preset in the viewer first when you want to manage it or append decisions. Built-in presets are read-only and can be duplicated or exported. Use **Edit preset details** to rename a copy and **Export preset** to download a lossless JSON file. Custom presets also appear under **My presets** in GTO Library and in the Library backup.
 
 Use **Add decision** to enter the acting position and chronological actions from UTG up to that decision. Enter one action per line, such as `UTG raise 2.5` or `MP call 2.5`. An empty complete history is the first UTG decision. With **Complete history from UTG** cleared, the decision remains available to inspect in both tabs. Enter explicit folds, including those before an open and between players in a multiway line.

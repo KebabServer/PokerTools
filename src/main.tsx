@@ -114,7 +114,7 @@ function Workspace({ session }: { session: Session }) {
         })}
       </nav>
     </header>
-    <PreflopRepositoryProvider active={tool === 'preflop' || tool === 'gto-library'}>
+    <PreflopRepositoryProvider active={tool === 'gto-library'}>
     <main className={tool === 'equity' ? 'main-wrap equity-view' : 'main-wrap'} data-tool={tool}>
       <div hidden={tool !== 'replayer'}><Replayer key={handVersion} userId={session?.user.id} initialHand={hand} deletedHandId={deletedHandId} /></div>
       <div hidden={tool !== 'equity'}><EquityCalculator key={calculationVersion} userId={session?.user.id} initialCalculation={calculation} deletedCalculationId={deletedCalculationId} /></div>
