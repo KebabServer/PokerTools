@@ -90,19 +90,9 @@ function EquityHand({ position, side, index, onChange }: {
 
 function EquityChart({ players, positions }: { players: FlopEquityResult['players']; positions: readonly string[] }) {
   const [indices, setIndices] = useState(() => players.map(side => Math.floor(side.hands.length / 2)))
-  const rows = useMemo(() => {
-    const [oop, ip] = players.map(side => new Map(side.hands.map(item => [item.hand, item.equity])))
-    return [...new Set([...oop.keys(), ...ip.keys()])].map(hand => {
-      const equities = [oop.get(hand), ip.get(hand)]
-      const [a, b] = equities
-      const rank = a === undefined ? b! : b === undefined ? a : (a + b) / 2
-      return { hand, equities, rank }
-    }).sort((a, b) => a.rank - b.rank || a.hand.localeCompare(b.hand))
-  }, [players])
-
-  const x = (i: number) => 40 + (rows.length === 1 ? 143 : i / (rows.length - 1) * 286)
-  const y = (equity: number) => 113 - equity * 96
-  const axisLabel = rows.length === 1 ? rows[0].hand + ' showdown equity' : 'Hands sorted by average equity'
+  const x = (rank: number) => 40 + rank * 286
+  const handX = (index: number, count: number) => x(count === 1 ? .5 : index / (count - 1))
+  const y = (equity: number) => 118 - equity * 102
 
   return <div className="preflop-flop-graph">
     <ul className="preflop-actions preflop-curve-legend" aria-label="Range equity totals">
@@ -112,39 +102,32 @@ function EquityChart({ players, positions }: { players: FlopEquityResult['player
         {positions[player]} <strong>{percent.format(side.equity)}</strong>
       </li>)}
     </ul>
-    <svg viewBox="0 0 346 151" className="preflop-equity-chart" role="img"
-      aria-label={positions.join(' and ') + ' showdown equity on the same starting-hand axis'}>
+    <svg viewBox="0 0 346 156" className="preflop-equity-chart" role="img"
+      aria-label={positions.join(' and ') + ' showdown equity by hand rank within each range'}>
       {[0, .25, .5, .75, 1].map(value => <g key={value}>
-        <line x1="40" x2="326" y1={y(value)} y2={y(value)} className="preflop-equity-guide" />
-        <text x="34" y={y(value) + 4} textAnchor="end">{value * 100}%</text>
+        <line x1={x(0)} x2={x(1)} y1={y(value)} y2={y(value)} className="preflop-equity-guide" />
+        <text x={x(0) - 6} y={y(value) + 4} textAnchor="end">{percent.format(value)}</text>
+        <line x1={x(value)} x2={x(value)} y1={y(0)} y2={y(0) + 4} className="preflop-equity-guide" />
       </g>)}
       {players.map((side, player) => {
         const color = curveColors[player]
-        const hand = side.hands[indices[player]]
-        const selected = rows.findIndex(row => row.hand === hand.hand)
-        const path = rows.map(({ equities }, i) => {
-          const equity = equities[player]
-          if (equity === undefined) return ''
-          return (rows[i - 1]?.equities[player] === undefined ? 'M' : 'L') + x(i) + ',' + y(equity)
-        }).join(' ')
+        const index = indices[player]
+        const hand = side.hands[index]
+        const count = side.hands.length
+        // The worker returns each player's hands in ascending equity order.
+        const points = side.hands.map((item, i) => handX(i, count) + ',' + y(item.equity)).join(' ')
         return <g key={positions[player]} data-player={player}>
-          <path d={path} fill="none" stroke={color} strokeWidth="2" strokeDasharray={player ? '5 3' : undefined} />
-          {rows.map(({ equities, hand }, i) => {
-            const equity = equities[player]
-            return equity !== undefined && rows[i - 1]?.equities[player] === undefined &&
-              rows[i + 1]?.equities[player] === undefined
-              ? <circle key={hand} cx={x(i)} cy={y(equity)} r="1.5" fill={color} /> : null
-          })}
-          <circle cx={x(selected)} cy={y(hand.equity)} r="4" fill={color} stroke="var(--surface)" strokeWidth="1.5">
+          {count > 1 && <polyline points={points} fill="none" stroke={color} strokeWidth="1.75"
+            strokeDasharray={player ? '5 3' : undefined} strokeLinejoin="round" vectorEffect="non-scaling-stroke" />}
+          <circle cx={handX(index, count)} cy={y(hand.equity)} r={player ? 5 : 3.5}
+            fill={player ? 'none' : color} stroke={player ? color : 'var(--surface)'} strokeWidth="1.5">
             <title>{positions[player]} {hand.hand} {percent.format(hand.equity)}</title>
           </circle>
         </g>
       })}
-      {rows.length > 1 && <>
-        <text x="40" y="130">{rows[0].hand}</text>
-        <text x="326" y="130" textAnchor="end">{rows.at(-1)?.hand}</text>
-      </>}
-      <text x="183" y="145" textAnchor="middle">{axisLabel}</text>
+      <text x={x(0)} y="135">Weakest</text>
+      <text x={x(1)} y="135" textAnchor="end">Strongest</text>
+      <text x={x(.5)} y="150" textAnchor="middle">Hand rank within each range</text>
     </svg>
     <div className="preflop-flop-hand-details-grid">
       {players.map((side, player) => <EquityHand key={positions[player]} position={positions[player]}
