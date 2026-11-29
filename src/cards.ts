@@ -2,6 +2,12 @@ export const ranks = '23456789TJQKA'
 export const suits = 'cdhs'
 export const deck = Array.from({ length: 52 }, (_, card) => card)
 
+export const suitPermutations: number[][] = []
+for (let a = 0; a < 4; a++) for (let b = 0; b < 4; b++) for (let c = 0; c < 4; c++) for (let d = 0; d < 4; d++)
+  if (new Set([a, b, c, d]).size === 4) suitPermutations.push([a, b, c, d])
+
+export const mapSuitCard = (card: number, permutation: readonly number[]) => (card & ~3) + permutation[card & 3]
+
 export function cardText(card: number) {
   return ranks[Math.floor(card / 4)] + suits[card % 4]
 }
