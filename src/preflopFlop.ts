@@ -12,7 +12,7 @@ export function flopStudySpot(spotId: string) {
   const [kind, first, second] = spotId.split('/')
   if (!['2Bet', '3Bet', '4Bet'].includes(kind)) return null
   const pot: Pot = kind === '2Bet' ? 'srp' : kind === '3Bet' ? '3bet' : '4bet'
-  const opener = pot === 'srp' ? 'BTN' : preflopPositions.find(position => position === first)
+  const opener = preflopPositions.find(position => position === first)
   const responder = pot === 'srp' ? 'BB' : preflopPositions.find(position => position === second)
   if (!opener || !responder || preflopPositions.indexOf(opener) >= preflopPositions.indexOf(responder)) return null
   const openerIp = opener !== 'SB' && (responder === 'SB' || responder === 'BB')
@@ -118,6 +118,15 @@ export function preflopFlopRanges(preset: PreflopPreset, spot: FlopStudySpot): F
   const [fourBet] = fourBets
   return finish(fourBet.action.comboFrequencies, call.comboFrequencies,
     threeBetLine + ` · ${opener} raises to ${fourBet.size} bb · ${responder} calls`)
+}
+
+export function alternativeFlopRanges(presets: readonly PreflopPreset[], selected: PreflopPreset, spot: FlopStudySpot) {
+  for (const preset of presets) {
+    if (preset === selected) continue
+    const result = preflopFlopRanges(preset, spot)
+    if ('ranges' in result) return { preset: preset.name, ranges: result.ranges }
+  }
+  return null
 }
 
 const boardKey = (cards: readonly number[]) => [...cards].sort((a, b) => a - b).join(':')
