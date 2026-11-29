@@ -1,4 +1,4 @@
-import { deck } from './cards.ts'
+import { deck, mapSuitCard, suitPermutations } from './cards.ts'
 import { preflopComboIndex, preflopCombos } from './preflop.ts'
 
 export const flopFormatVersion = 1
@@ -295,17 +295,13 @@ export async function readFlopFile(file: Blob) {
   return decodeCompactFlop(decoded)
 }
 
-const permutations: number[][] = []
-for (let a = 0; a < 4; a++) for (let b = 0; b < 4; b++) for (let c = 0; c < 4; c++) for (let d = 0; d < 4; d++)
-  if (new Set([a, b, c, d]).size === 4) permutations.push([a, b, c, d])
-export const mapSuitCard = (card: number, permutation: readonly number[]) => (card & ~3) + permutation[card & 3]
 export const mapFlopCombo = (id: number, permutation: readonly number[]) =>
   preflopComboIndex(...preflopCombos[id].map(card => mapSuitCard(card, permutation)) as Pair<number>)
 
 export function exactFlopSuitMap(match: FlopMatch, from: readonly number[], to: readonly number[]) {
   const key = flopBoardKey(to)
-  if (flopBoardKey(from) === key) return permutations[0]
-  return permutations.find(permutation =>
+  if (flopBoardKey(from) === key) return suitPermutations[0]
+  return suitPermutations.find(permutation =>
     flopBoardKey(from.map(card => mapSuitCard(card, permutation))) === key &&
     match.ranges.every(range => range.every((weight, id) => weight === range[mapFlopCombo(id, permutation)])))
 }
@@ -314,7 +310,7 @@ export function matchFlopSolution(solution: CompactFlop, match: FlopMatch, board
   if (flopMatchKey(solution.match) !== flopMatchKey(match) ||
     solution.match.ranges.some((range, p) => range.some((weight, id) => weight !== match.ranges[p][id])))
     fail('The saved solution uses a different preflop history, range or revision.')
-  if (flopBoardKey(solution.header.board) === flopBoardKey(board)) return permutations[0]
+  if (flopBoardKey(solution.header.board) === flopBoardKey(board)) return suitPermutations[0]
   if (verifiedFlop(solution.header)) {
     const map = exactFlopSuitMap(match, solution.header.board, board)
     if (map) return map

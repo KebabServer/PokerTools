@@ -4,6 +4,7 @@ import {
   type PreflopPreset, type PreflopSpot,
 } from './preflop.ts'
 import { readStudyFile } from './studyFiles.ts'
+import { PreflopFlopStudy } from './PreflopFlopStudy.tsx'
 import { PreflopHandGrid } from './PreflopHandGrid.tsx'
 
 const percent = new Intl.NumberFormat('en', { style: 'percent', maximumFractionDigits: 1 })
@@ -105,6 +106,7 @@ function RangeViewer({ presets }: { presets: PreflopPreset[] }) {
         </select>
       </label>
     </div>
+    <PreflopFlopStudy presets={presets} preset={preset} spotId={spotId} />
     <ul className="preflop-legend" aria-label="Position matrix colors">
       {colorLegend.map(({ label, color }) => <li key={label}>
         <span className="preflop-swatch" style={{ backgroundColor: color }} aria-hidden="true" />
