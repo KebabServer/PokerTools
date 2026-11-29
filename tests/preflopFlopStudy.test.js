@@ -3,28 +3,48 @@ import { test } from 'node:test'
 import { deck, evaluate, readCards } from '../src/cards.ts'
 import { calculateFlopRangeEquity } from '../src/flopRangeEquity.ts'
 import { parseFlopReport } from '../src/flopReport.ts'
-import { parsePreflopPresets, preflopComboIndex, preflopCombos } from '../src/preflop.ts'
-import { findFlopReportBoard, flopStudySpot, generalFlopRangePreset, preflopFlopRanges } from '../src/preflopFlop.ts'
+import { parsePreflopPresets, preflopComboIndex, preflopCombos, preflopSpotGroups } from '../src/preflop.ts'
+import { alternativeFlopRanges, findFlopReportBoard, flopStudySpot, generalFlopRangePreset, preflopFlopRanges } from '../src/preflopFlop.ts'
 import { readStudySnapshot } from './studySnapshot.js'
 
-test('maps RFI to BTN versus BB and chooses the 3-bet and 4-bet reports by the last aggressor', () => {
-  for (const position of ['UTG', 'MP', 'CO', 'BTN', 'SB']) {
-    const spot = flopStudySpot(`2Bet/${position}/${position}`)
-    assert.deepEqual([spot.groupId, spot.matchup.id, ...spot.positions], ['srp', 'bu-bb', 'BB', 'BTN'])
+test('maps every RFI, 3-bet and 4-bet button to exactly one report and the correct OOP/IP order', () => {
+  const expected = {
+    srp: ['utg-bb', 'mp-bb', 'co-bb', 'bu-bb', 'sb-bb'],
+    '3bet-ip': ['utg-mp', 'utg-co', 'utg-bu', 'mp-co', 'mp-bu', 'co-bu', 'sb-bb'],
+    '3bet-oop': ['utg-bb', 'mp-bb', 'co-bb', 'bu-bb', 'utg-sb', 'mp-sb', 'co-sb', 'bu-sb'],
+    '4bet-ip': ['utg-bb', 'mp-bb', 'co-bb', 'bu-bb', 'utg-sb', 'mp-sb', 'co-sb', 'bu-sb'],
+    '4bet-oop': ['utg-mp', 'utg-co', 'utg-bu', 'mp-co', 'mp-bu', 'co-bu', 'sb-bb'],
   }
-  for (const [id, group, matchup, positions] of [
-    ['3Bet/CO/BTN', '3bet-ip', 'co-bu', ['CO', 'BTN']],
-    ['3Bet/BTN/BB', '3bet-oop', 'bu-bb', ['BB', 'BTN']],
-    ['3Bet/SB/BB', '3bet-ip', 'sb-bb', ['SB', 'BB']],
-    ['4Bet/BTN/BB', '4bet-ip', 'bu-bb', ['BB', 'BTN']],
-    ['4Bet/CO/BTN', '4bet-oop', 'co-bu', ['CO', 'BTN']],
-    ['4Bet/SB/BB', '4bet-oop', 'sb-bb', ['SB', 'BB']],
-  ]) {
+  const spots = preflopSpotGroups.flatMap(group => group.spots).map(spot => flopStudySpot(spot.id))
+  assert.equal(spots.length, 35)
+  for (const [groupId, matchups] of Object.entries(expected)) {
+    const matching = spots.filter(spot => spot.groupId === groupId)
+    assert.deepEqual(matching.map(spot => spot.matchup.id).sort(), matchups.sort())
+    for (const spot of matching) {
+      if (spot.pot === '4bet') assert.equal(spot.matchup.preflopSizesBb.length, 3)
+      const openerIp = groupId === '4bet-ip' || groupId === '3bet-oop' || (groupId === 'srp' && spot.opener !== 'SB')
+      assert.deepEqual(spot.positions, openerIp ? [spot.responder, spot.opener] : [spot.opener, spot.responder])
+    }
+  }
+})
+
+test('offers only complete alternative ranges and identifies all gaps in the built-in study data', () => {
+  const presets = parsePreflopPresets(readStudySnapshot('preflop-ranges.tsv'))
+  const simple = presets.find(preset => preset.name.endsWith('Simple'))
+  const unavailable = []
+  for (const { id } of preflopSpotGroups.flatMap(group => group.spots)) {
     const spot = flopStudySpot(id)
-    assert.equal(spot.groupId, group)
-    assert.equal(spot.matchup.id, matchup)
-    assert.deepEqual(spot.positions, positions)
+    const direct = preflopFlopRanges(simple, spot)
+    if ('ranges' in direct) continue
+    const alternate = alternativeFlopRanges(presets, simple, spot)
+    if (!alternate) { unavailable.push(id); continue }
+    assert.equal(alternate.preset, id === '2Bet/SB/SB' ? 'Upswing Solver Old' : generalFlopRangePreset)
+    assert.ok(alternate.ranges.weights.every(range => range.some(Boolean)))
   }
+  assert.deepEqual(unavailable, ['3Bet/SB/BB', '4Bet/SB/BB'])
+  const coVsButton = flopStudySpot('4Bet/CO/BTN')
+  assert.deepEqual(coVsButton.matchup.preflopSizesBb, [2.3, 7.5, 21])
+  assert.match(alternativeFlopRanges(presets, simple, coVsButton).ranges.line, /CO raises to 20 bb/)
 })
 
 test('uses the exported action weights at the right size and rejects missing 4-bet callers and mismatched starts', () => {
@@ -33,7 +53,7 @@ test('uses the exported action weights at the right size and rejects missing 4-b
   const general = presets.find(preset => preset.name === generalFlopRangePreset)
   const find = (preset, id, label) => preset.ranges.get(id).find(action => action.label === label).comboFrequencies
   assert.deepEqual(preflopFlopRanges(simple, flopStudySpot('2Bet/UTG/UTG')).ranges.weights, [
-    find(simple, '3Bet/BTN/BB', 'Call'), find(simple, '2Bet/BTN/BTN', 'Raise 2.5bb'),
+    find(simple, '3Bet/UTG/BB', 'Call'), find(simple, '2Bet/UTG/UTG', 'Raise 2.5bb'),
   ])
   assert.deepEqual(preflopFlopRanges(simple, flopStudySpot('3Bet/BTN/BB')).ranges.weights, [
     find(simple, '3Bet/BTN/BB', 'Raise 13bb'), find(simple, '4Bet/BTN/BB', 'Call'),

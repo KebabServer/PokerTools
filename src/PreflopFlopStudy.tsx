@@ -8,7 +8,7 @@ import type { FlopEquityResult, FlopEquitySide } from './flopRangeEquity.ts'
 import type { FlopEquityMessage } from './flopRangeEquity.worker.ts'
 import { preflopCombos, type PreflopPreset } from './preflop.ts'
 import {
-  findFlopReportBoard, flopStudySpot, generalFlopRangePreset, preflopFlopRanges,
+  alternativeFlopRanges, findFlopReportBoard, flopStudySpot, preflopFlopRanges,
   type FlopRanges, type FlopStudySpot,
 } from './preflopFlop.ts'
 import { readStudyFile } from './studyFiles.ts'
@@ -62,35 +62,21 @@ function BoardFrequencies({ spot, board }: { spot: FlopStudySpot; board: number[
                 {action.label} <strong>{percent.format(selected.row.frequencies[index])}</strong>
               </li>)}
             </ul>
+            {matchup?.preflopSizesBb && <p>Report raise-to sizes {matchup.preflopSizesBb.join(' / ')} bb.</p>}
             {selected.suitMapped && <p>Suit-equivalent report board {selected.row.code}.</p>}
           </> : <p role="status">This board and its suit equivalents are missing from the report.</p>}
   </section>
 }
 
-function EquityChart({ position, side, color }: { position: string; side: FlopEquitySide; color: string }) {
-  const title = useId()
-  const [index, setIndex] = useState(Math.floor(side.hands.length / 2))
-  const hand = side.hands[index]
-  const x = (i: number) => 40 + (side.hands.length === 1 ? 136 : i / (side.hands.length - 1) * 272)
-  const y = (equity: number) => 116 - equity * 96
+const curveColors = ['#79d1a5', '#85b7fa']
 
-  return <section className="preflop-flop-graph" aria-labelledby={title}>
-    <h4 id={title}>{position} · {percent.format(side.equity)} range equity</h4>
-    <svg viewBox="0 0 332 149" className="preflop-equity-chart" role="img"
-      aria-label={position + ' showdown equity by starting hand, sorted from lowest to highest equity'}>
-      {[0, .25, .5, .75, 1].map(value => <g key={value}>
-        <line x1="40" x2="312" y1={y(value)} y2={y(value)} className="preflop-equity-guide" />
-        <text x="35" y={y(value) + 4} textAnchor="end">{value * 100}%</text>
-      </g>)}
-      <polyline points={side.hands.map((item, i) => x(i) + ',' + y(item.equity)).join(' ')} fill="none"
-        stroke={color} strokeWidth="2" />
-      <circle cx={x(index)} cy={y(hand.equity)} r="4" fill={color} stroke="var(--surface)" strokeWidth="1.5" />
-      <text x="40" y="132" textAnchor="start">{side.hands[0].hand}</text>
-      {side.hands.length > 1 && <text x="312" y="132" textAnchor="end">{side.hands.at(-1)?.hand}</text>}
-      <text x="176" y="145" textAnchor="middle">Hands sorted by equity</text>
-    </svg>
+function EquityHand({ position, side, index, onChange }: {
+  position: string; side: FlopEquitySide; index: number; onChange: (index: number) => void
+}) {
+  const hand = side.hands[index]
+  return <div className="preflop-flop-hand-details">
     <label className="preflop-flop-hand">{position} hand
-      <select aria-label={position + ' hand'} value={index} onChange={event => setIndex(Number(event.target.value))}>
+      <select aria-label={position + ' hand'} value={index} onChange={event => onChange(Number(event.target.value))}>
         {side.hands.map((item, i) => <option key={item.hand} value={i}>{item.hand} · {percent.format(item.equity)}</option>)}
       </select>
     </label>
@@ -99,7 +85,73 @@ function EquityChart({ position, side, color }: { position: string; side: FlopEq
         {preflopCombos[combo.id].map(cardText).reverse().join(' ')} <strong>{percent.format(combo.equity)}</strong>
       </li>)}
     </ul>
-  </section>
+  </div>
+}
+
+function EquityChart({ players, positions }: { players: FlopEquityResult['players']; positions: readonly string[] }) {
+  const [indices, setIndices] = useState(() => players.map(side => Math.floor(side.hands.length / 2)))
+  const rows = useMemo(() => {
+    const [oop, ip] = players.map(side => new Map(side.hands.map(item => [item.hand, item.equity])))
+    return [...new Set([...oop.keys(), ...ip.keys()])].map(hand => {
+      const equities = [oop.get(hand), ip.get(hand)]
+      const [a, b] = equities
+      const rank = a === undefined ? b! : b === undefined ? a : (a + b) / 2
+      return { hand, equities, rank }
+    }).sort((a, b) => a.rank - b.rank || a.hand.localeCompare(b.hand))
+  }, [players])
+
+  const x = (i: number) => 40 + (rows.length === 1 ? 143 : i / (rows.length - 1) * 286)
+  const y = (equity: number) => 113 - equity * 96
+  const axisLabel = rows.length === 1 ? rows[0].hand + ' showdown equity' : 'Hands sorted by average equity'
+
+  return <div className="preflop-flop-graph">
+    <ul className="preflop-actions preflop-curve-legend" aria-label="Range equity totals">
+      {players.map((side, player) => <li key={positions[player]}>
+        <span aria-hidden="true" className="preflop-curve-key" data-player={player}
+          style={{ borderColor: curveColors[player] }} />
+        {positions[player]} <strong>{percent.format(side.equity)}</strong>
+      </li>)}
+    </ul>
+    <svg viewBox="0 0 346 151" className="preflop-equity-chart" role="img"
+      aria-label={positions.join(' and ') + ' showdown equity on the same starting-hand axis'}>
+      {[0, .25, .5, .75, 1].map(value => <g key={value}>
+        <line x1="40" x2="326" y1={y(value)} y2={y(value)} className="preflop-equity-guide" />
+        <text x="34" y={y(value) + 4} textAnchor="end">{value * 100}%</text>
+      </g>)}
+      {players.map((side, player) => {
+        const color = curveColors[player]
+        const hand = side.hands[indices[player]]
+        const selected = rows.findIndex(row => row.hand === hand.hand)
+        const path = rows.map(({ equities }, i) => {
+          const equity = equities[player]
+          if (equity === undefined) return ''
+          return (rows[i - 1]?.equities[player] === undefined ? 'M' : 'L') + x(i) + ',' + y(equity)
+        }).join(' ')
+        return <g key={positions[player]} data-player={player}>
+          <path d={path} fill="none" stroke={color} strokeWidth="2" strokeDasharray={player ? '5 3' : undefined} />
+          {rows.map(({ equities, hand }, i) => {
+            const equity = equities[player]
+            return equity !== undefined && rows[i - 1]?.equities[player] === undefined &&
+              rows[i + 1]?.equities[player] === undefined
+              ? <circle key={hand} cx={x(i)} cy={y(equity)} r="1.5" fill={color} /> : null
+          })}
+          <circle cx={x(selected)} cy={y(hand.equity)} r="4" fill={color} stroke="var(--surface)" strokeWidth="1.5">
+            <title>{positions[player]} {hand.hand} {percent.format(hand.equity)}</title>
+          </circle>
+        </g>
+      })}
+      {rows.length > 1 && <>
+        <text x="40" y="130">{rows[0].hand}</text>
+        <text x="326" y="130" textAnchor="end">{rows.at(-1)?.hand}</text>
+      </>}
+      <text x="183" y="145" textAnchor="middle">{axisLabel}</text>
+    </svg>
+    <div className="preflop-flop-hand-details-grid">
+      {players.map((side, player) => <EquityHand key={positions[player]} position={positions[player]}
+        side={side} index={indices[player]} onChange={index => setIndices(current =>
+          current.map((value, i) => i === player ? index : value))} />)}
+    </div>
+  </div>
 }
 
 function RangeEquity({ board, ranges, positions, preset }: {
@@ -152,10 +204,7 @@ function RangeEquity({ board, ranges, positions, preset }: {
     <p>{preset} · {ranges.line}</p>
     {result ? <>
       <p>Exact showdown equity across all legal turn and river cards.</p>
-      <div className="preflop-flop-graphs">
-        {result.players.map((side, i) => <EquityChart key={positions[i]} side={side}
-          position={positions[i]} color={i ? '#85b7fa' : '#79d1a5'} />)}
-      </div>
+      <EquityChart players={result.players} positions={positions} />
     </> : problem || cancelled ? <div className="preflop-flop-controls">
       <p role={problem ? 'alert' : 'status'}>{problem || 'Equity calculation cancelled.'}</p>
       <button type="button" className="button" onClick={retryCalculation}>Calculate equity</button>
@@ -175,12 +224,8 @@ function EquityStudy({ presets, preset, spot, board }: {
 }) {
   const [useAlternate, setAlternate] = useState(false)
   const primary = useMemo(() => preflopFlopRanges(preset, spot), [preset, spot])
-  const alternate = useMemo(() => {
-    if ('ranges' in primary || spot.pot !== '4bet') return null
-    const source = presets.find(item => item.name !== preset.name && item.name === generalFlopRangePreset)
-    const result = source && preflopFlopRanges(source, spot)
-    return result && 'ranges' in result ? { preset: source.name, ranges: result.ranges } : null
-  }, [presets, preset, spot, primary])
+  const alternate = useMemo(() => 'ranges' in primary ? null
+    : alternativeFlopRanges(presets, preset, spot), [presets, preset, spot, primary])
   const choice = 'ranges' in primary ? { preset: preset.name, ranges: primary.ranges } : useAlternate ? alternate : null
 
   return <section className="preflop-flop-equity" aria-label="Range vs range equity">
