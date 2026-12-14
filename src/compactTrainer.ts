@@ -32,7 +32,7 @@ export type TrainerCapture={rules:NativeRules;iteration:number;board:number[];ra
 type PortableNode=Omit<TrainerNode,'rows'>&{rows:[number,number[]][]}
 type Portable={format:string;rules:NativeRules;iteration:number;nodes:PortableNode[];decisions?:Record<string,{actions:string[];rows:[number,number|null,(number|null)[]][]}>}
 const validInt=(n:unknown,min=0,max=Number.MAX_SAFE_INTEGER):n is number=>typeof n==='number'&&Number.isSafeInteger(n)&&n>=min&&n<=max
-const fail=(s:string):never=>{throw Error(s)}
+function fail(s:string):never{throw Error(s)}
 const finite=(n:unknown):n is number=>typeof n==='number'&&Number.isFinite(n)
 const maxFile=384*1024*1024
 export function fnv64(bytes:Uint8Array){
@@ -116,8 +116,7 @@ export function validatePortable(raw:Portable):TrainerCapture{
   if(parent[0]||parent.slice(1).some(n=>n!==1))fail('Unreachable flop decision')
   if(r.rakePercent!==undefined&&(!finite(r.rakePercent)||r.rakePercent<0||r.rakePercent>100))fail('Invalid rake')
   if(r.rakeCap!==undefined&&(!finite(r.rakeCap)||r.rakeCap<0))fail('Invalid rake cap')
-  const continuationProblem=(r.rakePercent??0)>0?'Raked turn/river solving is not supported by the browser engine. Flop practice remains available.':
-    r.nodeLocks?.some(lock=>lock.history.some(step=>step.startsWith('Turn ')||step.startsWith('River ')))?
+  const continuationProblem=r.nodeLocks?.some(lock=>lock.history.some(step=>step.startsWith('Turn ')||step.startsWith('River ')))?
     'This file has later-street node locks. Browser continuations cannot preserve them yet.':null
   return {rules:r,iteration:raw.iteration,board,ranges,nodes,continuationProblem}
 }
@@ -204,6 +203,7 @@ export function turnConfig(capture:TrainerCapture,board:number[],ranges:Pair<Flo
     turnDonkSizes0:r.turnDonkSizes0??null,riverDonkSizes0:r.riverDonkSizes0??null,
     turnEntryMode:ipAggressor?'ip-aggressor':'normal',maxRaises:r.maxRaises??0,allIn:r.allIn??false,
     nativeTrainerSizing:{allInLimit:Math.max(-stack,limit-invested),dont3bet:[false,!!r.turnDont3bet,!!r.riverDont3bet]},
+    trainerRake:(r.rakePercent??0)>0?{percent:r.rakePercent!,cap:r.rakeCap??0}:null,
     useSuitIsomorphism:r.useSuitIsomorphism!==false,storageLayout:'compact',storagePrecision:'f32-regrets',
     maxNodes:1000000,memoryLimitBytes:512*1024*1024,gtoAlgorithm:'dcfr',equilibrium:'gto'}
 }

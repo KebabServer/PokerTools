@@ -18,7 +18,7 @@ self.onmessage=({data:m})=>{
   try{
     if(m.type==='start'){
       const game=core.makeGame(m.config);
-      try{game.compiled=createCompiledTraversal(game,WASM_TRAVERSAL_BYTES,m.config.memoryLimitBytes);}catch(_){game.compiled=null;}
+      if(!game.trainerRake){try{game.compiled=createCompiledTraversal(game,WASM_TRAVERSAL_BYTES,m.config.memoryLimitBytes);}catch(_){game.compiled=null;}}
       solver=new core.CFRSolver(game);
       const target=m.config.pot*m.target/100;
       let report=solver.checkConvergence();

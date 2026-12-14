@@ -1445,6 +1445,11 @@ function createSolverCore() {
     const regretScale=mixed?2**(-Math.min(1023,Math.floor(Math.log2(Math.max(pot,stack))))):1;
     const planes=statePlanes(precision,equilibrium==='qre',gtoAlgorithm);
     const nativeTrainer=config.nativeTrainerSizing??null;
+    const trainerRake=config.trainerRake??null;
+    if(trainerRake&&(!nativeTrainer||equilibrium!=='gto'||config.nodeLocks?.length||
+      !Number.isFinite(trainerRake.percent)||trainerRake.percent<=0||trainerRake.percent>100||
+      !Number.isFinite(trainerRake.cap)||trainerRake.cap<0))
+      throw Error('Invalid trainer rake settings.');
     if(nativeTrainer&&(!isTurn||!Number.isInteger(nativeTrainer.allInLimit)||
        nativeTrainer.allInLimit< -stack||nativeTrainer.allInLimit>stack||
        !Array.isArray(nativeTrainer.dont3bet)||nativeTrainer.dont3bet.length!==3))
@@ -1823,7 +1828,7 @@ function createSolverCore() {
       if(autoLayout)return makeGame({...config,storageLayout:'compact'},options);
       throw capacityError('Resident solver memory',projectedMemory,memoryLimit,true,capacity);
     }
-    const allInEvaluation=config.allInEvaluation??'auto';
+    const allInEvaluation=trainerRake?'boards':config.allInEvaluation??'auto';
     if(!['auto','boards','counts','float64','ondemand'].includes(allInEvaluation))throw Error('Unknown all-in operator.');
     const allInOperators=installAllInPlans(tree,players,pot,stack,
       Math.max(0,Math.min(16*1024*1024,memoryLimit>0?memoryLimit-projectedMemory:Infinity)),allInEvaluation);
@@ -1881,7 +1886,7 @@ function createSolverCore() {
       qreWarmupIterations:0,
       sizes,turnSizes,turnDonkSizes0,turnEntryMode,flopSizes,flopDonkSizes0,flopEntryMode,riverDonkSizes0,riverEntryMode,raisesByStreet,turnSamples,riverSamples,
       sampledChance:isFlop&&(turnSamples<49||riverSamples<48),publicChance,maxRaises,allIn,scores,scoresByRiver,scoresByRunout,riverPayoffLayouts,
-      players,...tree,jointZ,memory,memoryLimit,capacity,stateStorage:arena.storage,regretScale,boardTerminal,allInOperators,numericStorage,suitIsomorphism,riverPrivateSymmetry,actionPruning,nodeLocks,frequencyIncrements,hasFrequencyIncrements};
+      players,...tree,trainerRake,jointZ,memory,memoryLimit,capacity,stateStorage:arena.storage,regretScale,boardTerminal,allInOperators,numericStorage,suitIsomorphism,riverPrivateSymmetry,actionPruning,nodeLocks,frequencyIncrements,hasFrequencyIncrements};
   }
 
   function installAllInPlans(tree,players,pot,stack,memoryAvailable,requested){
@@ -2332,6 +2337,12 @@ function createSolverCore() {
   // identical opponent reach vector and public cards. The caller owns the
   // cache for a single traversal; pooled reach buffers invalidate their entry
   // on release. No result survives a policy/iteration update.
+  function terminalRake(game,node){
+    const r=game.trainerRake;
+    if(!r)return 0;
+    const raw=(game.pot+2*Math.min(node.c[0],node.c[1]))*r.percent/100;
+    return r.cap>0?Math.min(raw,r.cap):raw;
+  }
   function terminalCfvCached(game,node,target,oppReach,output,kernel) {
     const mine=game.players[target],opp=game.players[1-target];
     const key=(node.turn??52)*53+(node.river??52);
@@ -2378,7 +2389,7 @@ function createSolverCore() {
       basis={total,compat};boards?.set(key,basis);
     }
     const {total,compat}=basis;
-    const win=game.pot/2+node.c[1-target],loss=-game.pot/2-node.c[target];
+    const rake=terminalRake(game,node),win=game.pot/2+node.c[1-target]-rake,loss=-game.pot/2-node.c[target];
     const mineLegal=node.valid?node.valid[target]:null;
     const oppLegal=node.valid?node.valid[1-target]:null;
     const uncachedRunout=!node.valid&&(node.turn!==null&&node.turn!==undefined||node.river!==null&&node.river!==undefined);
@@ -2471,7 +2482,7 @@ function createSolverCore() {
       }
       basis.weaker=weaker;basis.equal=equal;
     }
-    const tie=(node.c[1-target]-node.c[target])/2;
+    const tie=(node.c[1-target]-node.c[target]-rake)/2;
     const layoutPair=node.riverPayoff||game.riverPayoffLayouts.get(key);
     const layout=layoutPair&&layoutPair[target];
     const sorted=layout?layout.mineOrder:data?data.sorted[target]:node.river!==null&&node.river!==undefined?mine.sortedByRiver[node.river]:mine.sorted;
@@ -2508,7 +2519,7 @@ function createSolverCore() {
       if(uncachedRunout&&blockedByRunout(a,b,node))continue;
       total+=w;cards[a]+=w;cards[b]+=w;
     }
-    const win=game.pot/2+node.c[1-target],loss=-game.pot/2-node.c[target];
+    const rake=terminalRake(game,node),win=game.pot/2+node.c[1-target]-rake,loss=-game.pot/2-node.c[target];
     if(node.type==='fold'){
       const payoff=node.winner===target?win:loss;
       for(let i=0;i<mine.ids.length;i++){
@@ -2522,7 +2533,7 @@ function createSolverCore() {
       return output;
     }
     const scores=data?data.scores:node.river!==null&&node.river!==undefined?game.scoresByRiver[node.river]:game.scores;
-    const tie=(node.c[1-target]-node.c[target])/2;
+    const tie=(node.c[1-target]-node.c[target]-rake)/2;
     let j=0,weakerTotal=0;
     const weakerCards=new Float64Array(52),equalCards=new Float64Array(52);
     const sorted=data?data.sorted[target]:node.river!==null&&node.river!==undefined?mine.sortedByRiver[node.river]:mine.sorted;
@@ -3076,7 +3087,7 @@ function createSolverCore() {
     const both1=evaluatePolicyWithBest(game,policy,1,records);
     const value0=rangeValue(game,0,both0.profile),value1=rangeValue(game,1,both1.profile);
     const br0=rangeValue(game,0,both0.best),br1=rangeValue(game,1,both1.best);
-    const nashConv=Math.max(0,br0+br1);
+    const nashConv=game.trainerRake?Math.max(0,br0-value0)+Math.max(0,br1-value1):Math.max(0,br0+br1);
     const locked=game.nodeLocks?.length>0;
     const unrestrictedNashConv=locked?Math.max(0,
       rangeValue(game,0,evaluatePolicy(game,policy,0,'best'))+
@@ -3142,7 +3153,7 @@ function createSolverCore() {
       evBasis:'fold-zero',
       // The reported root EVs sum to the starting pot; this measures any
       // violation of that conservation identity (zero-sum centered internally).
-      zeroSumError:Math.abs(value0+value1),jointZ:game.jointZ,memoryBytes:game.memory,numericStorage:game.numericStorage,backend:game.compiled?.backend??'JavaScript',
+      zeroSumError:game.trainerRake?null:Math.abs(value0+value1),jointZ:game.jointZ,memoryBytes:game.memory,numericStorage:game.numericStorage,backend:game.compiled?.backend??'JavaScript',
       history:history||[],nodes:records};
   }
   // A single decision's report, without allocating hand/action records for
@@ -3193,6 +3204,7 @@ function createSolverCore() {
       ranges:game.players.map(player=>player.ids.map((id,i)=>[canonicalId(id),player.priors[i]*player.rawTotal]).sort((a,b)=>a[0]-b[0]))};
   }
   function oopEvBounds(game,br0,br1){
+    if(game.trainerRake)return null;
     const offset=game.pot/2;
     return {lower:offset-br1,upper:offset+br0};
   }
@@ -3217,13 +3229,26 @@ function createSolverCore() {
       qreResidualUnits:game.equilibrium==='qre'?'chips-per-player':null,
       qreCompared:0,tpwl:null,tpwlNodes:0,
       br0:null,br1:null,value0:value0+rootOffset,value1:value1+rootOffset,
-      zeroSumError:Math.abs(value0+value1),jointZ:game.jointZ,memoryBytes:game.memory,numericStorage:game.numericStorage,
+      zeroSumError:game.trainerRake?null:Math.abs(value0+value1),jointZ:game.jointZ,memoryBytes:game.memory,numericStorage:game.numericStorage,
       evBasis:'fold-zero',reportLevel:'summary',nodes:[]};
   }
   // Exact, allocation-light Nash/QRE stopping diagnostic. This never builds
   // hand-level EV records, normalized action arrays, or TPWL diagnostics.
   // The best response still traverses every branch of the configured game.
   function makeConvergenceCheck(game,iteration,elapsedMs,history,policy=null) {
+    // Variable rake is not constant-sum: use the actual deviation gain of
+    // each player instead of the zero-sum BR interval.
+    if(game.trainerRake){
+      policy??=evaluationPolicy(game);
+      const values=[0,1].map(p=>rangeValue(game,p,evaluatePolicy(game,policy,p)));
+      const br=[0,1].map(p=>rangeValue(game,p,evaluatePolicy(game,policy,p,'best')));
+      const nashConv=Math.max(0,br[0]-values[0])+Math.max(0,br[1]-values[1]);
+      return {iteration,elapsedMs,ips:elapsedMs>0?1000*iteration/elapsedMs:0,
+        equilibrium:game.equilibrium,gtoAlgorithm:game.gtoAlgorithm,nashConv,
+        exploitability:nashConv/2,oopEvBounds:null,qreResidual:null,lockedNodes:0,
+        unrestrictedExploitability:nashConv/2,convergenceMetric:'half-nashconv-rake',
+        backend:'JavaScript',history:history||[]};
+    }
     // Only canonical strategies are needed for grouped exact best-response checks.
     let nativeBest=game.compiled?.exactBest;
     const locked=game.nodeLocks?.length>0;
@@ -3292,6 +3317,7 @@ function createSolverCore() {
     function number(x){dv.setFloat64(0,x,true);feed(dv.getUint32(0,true));feed(dv.getUint32(4,true));}
     function str(s){s=String(s);feed(s.length);for(let i=0;i<s.length;i++)feed(s.charCodeAt(i));}
     str('TurnRiverLab-v12-checkpoint-v1');number(game.pot);number(game.stack);
+    if(game.trainerRake){str('trainer-rake-v1');number(game.trainerRake.percent);number(game.trainerRake.cap);}
     if(!physicalOnly){
       str(game.equilibrium);str(game.gtoAlgorithm);
       // Reject pre-v16.2 checkpoints for this one variant: their saved averageSum

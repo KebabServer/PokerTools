@@ -63,7 +63,7 @@ test('weighted physical deals, RNG boundaries and flop conditional reach',()=>{
   assert.equal(config.weights0[oop],.5625)
   const raked=portable();raked.rules.rakePercent=5
   const restricted=validatePortable(raked)
-  assert.throws(()=>turnConfig(restricted,[...restricted.board,card('2c')],restricted.ranges,0,false),/Raked/)
+  assert.deepEqual(turnConfig(restricted,[...restricted.board,card('2c')],restricted.ranges,0,false).trainerRake,{percent:5,cap:0})
 })
 test('actual browser core solves turn and exposes river decisions with native sizing',()=>{
   const source=readFileSync(new URL('../public/turn-river-lab/core.js',import.meta.url),'utf8')
@@ -84,4 +84,21 @@ test('actual browser core solves turn and exposes river decisions with native si
   const river=node(chance.runouts.find(r=>r.card===card('7s')).child)
   assert.equal(river.p,0)
   assert.ok(solver.nodeReport(river.id).hands.some(h=>h[0]===oop))
+})
+
+test('raked trainer continuations use matched-pot rake and actual deviation gains',()=>{
+  const core=runInThisContext(readFileSync(new URL('../public/turn-river-lab/core.js',import.meta.url),'utf8')+'\ncreateSolverCore()')
+  const raw=portable();raw.rules.ranges[0]=[['AhAd',1]];raw.nodes[0].rows=[[oop,[.25,.75]]]
+  raw.rules.rakePercent=5;raw.rules.rakeCap=6
+  const c=validatePortable(raw)
+  const cfg={...turnConfig(c,[...c.board,card('2c')],c.ranges,0,false),
+    sizes0:[],sizes1:[],raiseSizes0:[],raiseSizes1:[],turnSizes0:[],turnSizes1:[],turnRaiseSizes0:[],turnRaiseSizes1:[],
+    nativeTrainerSizing:{allInLimit:100,dont3bet:[false,false,false]}}
+  const solver=new core.CFRSolver(core.makeGame(cfg))
+  const report=solver.checkConvergence()
+  assert.equal(report.oopEvBounds,null);assert.ok(report.exploitability<1e-8)
+  assert.ok(Math.abs(solver.nodeReport(solver.game.root).hands[0][4][0]-95)<1e-8)
+  const shove=new core.CFRSolver(core.makeGame({...cfg,turnSizes0:['a']}))
+  assert.ok(Math.abs(shove.nodeReport(shove.game.root).hands[0][4][1]-144.5)<1e-8)
+  assert.ok(Math.abs(shove.checkConvergence().exploitability-24.875)<1e-8)
 })

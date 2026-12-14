@@ -44,10 +44,11 @@ remains intact.
 - The opt-in trainer tree supports native numeric sizes, e/Ne, a, Nx raises,
   per-street Don't 3bet, donk lists, and the native cumulative all-in cutoff.
   The existing ordinary solver configuration path is unchanged.
-- The browser currently solves rake-free continuations only. Raked native
-  saves can practice flop decisions and settle actual flop terminals/all-ins;
-  a turn entry ends explicitly. Later-street node locks are likewise not
-  silently dropped. A dealt combo with zero conditional range weight ends the
+- Raked continuations use the JavaScript reference engine, with matched-pot
+  rake and the saved cap. Accuracy is half NashConv (actual deviation gains),
+  not a zero-sum EV interval. General-sum CFR is heuristic; raked solves can
+  be slower and are not guaranteed to reach the target. Later-street node
+  locks are not silently dropped. A dealt combo with zero conditional range weight ends the
   exercise. Capacity errors end the exercise without invented payout.
 - Default turn target 0.2% and 2000 iterations; a cap-limited result is
   labelled. Cancellation terminates the worker. Strategy/EVs are conditional,
