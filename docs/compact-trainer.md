@@ -65,3 +65,7 @@ remains intact.
 
 Local checks: npm test, npm run build, then npm run dev. The existing Vite
 base /PokerTools/ is used for worker URLs. No new backend service.
+
+The trainer card faces use the desktop four-color suit backgrounds, white
+corner rank/suit and large lower rank. Hidden cards have the desktop green
+crosshatched back; only dealt community cards occupy the centered board.

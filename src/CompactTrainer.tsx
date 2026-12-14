@@ -25,7 +25,11 @@ const delay=(ms:number)=>new Promise<void>(resolve=>setTimeout(resolve,ms))
 const message=(e:unknown)=>e instanceof Error?e.message:String(e)
 function Card({id,hidden=false}:{id:number;hidden?:boolean}){
   const c=trainerCard(id),s=c[1],glyph=({s:'♠',h:'♥',d:'♦',c:'♣'} as Record<string,string>)[s]
-  return <span className={'ct-card '+(hidden?'ct-back':'ct-suit-'+s)} aria-label={hidden?'Hidden card':c}>{hidden?'◆':<>{c[0]}<small>{glyph}</small></>}</span>
+  return <span className={'ct-card '+(hidden?'ct-back':'ct-suit-'+s)} role="img" aria-label={hidden?'Hidden card':c}>
+    {hidden?<span className="ct-back-pattern" aria-hidden="true"/>:<span className="ct-card-face" aria-hidden="true">
+      <span className="ct-corner-rank">{c[0]}</span><span className="ct-corner-suit">{glyph}</span><span className="ct-large-rank">{c[0]}</span>
+    </span>}
+  </span>
 }
 function ChipPile({amount}:{amount:number}){
   if(amount<=0)return null
@@ -322,8 +326,7 @@ export default function CompactTrainer({userId}:{userId:string}){
           {seat((1-view.hero) as 0|1)}
           <div className="ct-center">
             <span className="ct-total-pot">Total pot: {amount(view.terminal?0:table!.total)}</span>
-            <div className="ct-cards ct-board">{view.board.map(c=><Card key={c} id={c}/>)}
-              {Array.from({length:5-view.board.length},(_,i)=><span className="ct-card-placeholder" key={'empty'+i}/>)}</div>
+            <div className="ct-cards ct-board">{view.board.map(c=><Card key={c} id={c}/>)}</div>
             <div className="ct-settled">
               <ChipPile amount={view.terminal?0:table!.settled}/>
               <span className="ct-pot-amount">Pot {amount(view.terminal?0:table!.settled)}</span>
