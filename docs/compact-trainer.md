@@ -69,3 +69,14 @@ base /PokerTools/ is used for worker URLs. No new backend service.
 The trainer card faces use the desktop four-color suit backgrounds, white
 corner rank/suit and large lower rank. Hidden cards have the desktop green
 crosshatched back; only dealt community cards occupy the centered board.
+
+## Reviewing decisions
+
+Every completed hero decision retains its original board, hole cards, pot,
+RNG, action amounts, strategy frequencies, EVs and grade until the next hand.
+Click Review last decision under the action bar or in the sidebar, or click
+any Hero action in betting history. Previous/next controls navigate the
+saved decisions. Manual review remains open until closed, even while the
+villain acts or a new hero decision is made. The normal automatic feedback
+timeout still applies when not reviewing. Review works even with feedback
+duration set to zero and after the hand ends. No solver rerun is needed.

@@ -12,12 +12,12 @@ type RemoteNode=({kind:'decision';committed:Pair<number>}&Decision)|{kind:'chanc
 type WorkerReply={type:'result';node:RemoteNode;iteration?:number;exploitability?:number;pot?:number}
 type Source={name:string;read:()=>Promise<ArrayBuffer>}
 type Settings={hero:'0'|'1'|'random';target:number;iterations:number;delay:number;threshold:number;invert:boolean;bb:number;showBB:boolean;feedbackSeconds:number}
-type HistoryEntry={text:string;street?:boolean}|{player:0|1;action:DisplayAction}
+type HistoryEntry={text:string;street?:boolean}|{player:0|1;action:DisplayAction;reviewIndex?:number}
 type Hand={capture:TrainerCapture;name:string;hero:0|1;hands:Pair<number>;board:number[];ranges:Pair<Float64Array>;
   committed:Pair<number>;streetBase:number;flopNode:number;turnBase:number;onTurn:boolean;ipAggressor:boolean;decision:Decision|null;
   roll:number;pending:boolean;ended:boolean;terminal:boolean;awards:Pair<number>;prizes:Pair<number>;returned:Pair<number>;rake:number;
   lastActions:Pair<DisplayAction|null>;folded:0|1|null;history:HistoryEntry[];status:string;settings:Settings}
-type Feedback={actions:TrainerAction[];displays:DisplayAction[];row:TrainerRow;chosen:number;target:number;roll:number;loss:number|null;grade:string;inverted:boolean;board:number[];combo:number}
+type Feedback={actions:TrainerAction[];displays:DisplayAction[];row:TrainerRow;chosen:number;target:number;roll:number;loss:number|null;grade:string;inverted:boolean;board:number[];combo:number;pot:number;sequence:number}
 type Stats={hands:number;terminal:number;decisions:number;hits:number;errors:number;evCount:number;loss:number}
 const initialStats:Stats={hands:0,terminal:0,decisions:0,hits:0,errors:0,evCount:0,loss:0}
 const defaults:Settings={hero:'random',target:.2,iterations:2000,delay:2,threshold:1,invert:true,bb:10,showBB:false,feedbackSeconds:5}
@@ -59,16 +59,33 @@ export default function CompactTrainer({userId}:{userId:string}){
   const [loading,setLoading]=useState(false)
   const [error,setError]=useState('')
   const [view,setView]=useState<Hand|null>(null)
-  const [feedback,setFeedback]=useState<Feedback|null>(null)
-  const [feedbackVisible,setFeedbackVisible]=useState(false)
-  const [reviewLast,setReviewLast]=useState(false)
+  const [reviews,setReviews]=useState<Feedback[]>([])
+  const [autoVisible,setAutoVisible]=useState(false)
+  const [reviewIndex,setReviewIndex]=useState<number|null>(null)
+  const feedback=reviewIndex===null?reviews.at(-1):reviews[reviewIndex]
+  const feedbackVisible=reviewIndex!==null||autoVisible
+  const reviewPanel=useRef<HTMLElement|null>(null)
+  const scrollReview=useRef(false)
+  const latestReview=reviews.at(-1)
   useEffect(()=>{
-    if(!feedback)return
-    setFeedbackVisible(reviewLast||settings.feedbackSeconds>0)
-    if(reviewLast||settings.feedbackSeconds<=0)return
-    const timer=window.setTimeout(()=>setFeedbackVisible(false),settings.feedbackSeconds*1000)
+    setAutoVisible(!!latestReview&&settings.feedbackSeconds>0)
+    if(!latestReview||settings.feedbackSeconds<=0)return
+    const timer=window.setTimeout(()=>setAutoVisible(false),settings.feedbackSeconds*1000)
     return ()=>window.clearTimeout(timer)
-  },[feedback,reviewLast,settings.feedbackSeconds])
+  },[latestReview,settings.feedbackSeconds])
+  useEffect(()=>{
+    if(reviewIndex!==null&&scrollReview.current){
+      scrollReview.current=false
+      reviewPanel.current?.scrollIntoView({block:'nearest',behavior:'smooth'})
+    }
+  },[reviewIndex])
+  function openReview(index:number){
+    if(index<0||index>=reviews.length)return
+    if(index===reviewIndex){reviewPanel.current?.scrollIntoView({block:'nearest',behavior:'smooth'});return}
+    scrollReview.current=true
+    setReviewIndex(index)
+  }
+  function closeReview(){setReviewIndex(null);setAutoVisible(false)}
   const [stats,setStats]=useState<Stats>(initialStats)
   const generation=useRef(0),libraryGeneration=useRef(0),live=useRef<Hand|null>(null),worker=useRef<Worker|null>(null)
   const rejectWorker=useRef<((reason:Error)=>void)|null>(null)
@@ -155,7 +172,7 @@ export default function CompactTrainer({userId}:{userId:string}){
     }
     await enterRemote(h,token,reply.node)
   }
-  async function apply(h:Hand,token:number,k:number){
+  async function apply(h:Hand,token:number,k:number,reviewIndex?:number){
     check(h,token)
     const d=h.decision
     if(!d||!d.actions[k])throw Error('Invalid action')
@@ -163,7 +180,7 @@ export default function CompactTrainer({userId}:{userId:string}){
     if(action.total!==h.committed[d.player]+action.paid)throw Error('Continuation commitment mismatch')
     const display=describeTrainerAction(action,h.committed,d.player,h.streetBase,h.capture.rules.pot,h.capture.rules.stack)
     h.lastActions[d.player]=display
-    h.history.push({player:d.player,action:display})
+    h.history.push({player:d.player,action:display,reviewIndex})
     h.committed[d.player]=action.total
     if(!h.onTurn){
       propagateFlop(h.ranges,h.capture.nodes[h.flopNode],k)
@@ -207,7 +224,7 @@ export default function CompactTrainer({userId}:{userId:string}){
        !Number.isFinite(settings.delay)||settings.delay<0||settings.delay>30||!Number.isFinite(settings.threshold)||settings.threshold<0||settings.threshold>100||!Number.isFinite(settings.bb)||settings.bb<=0||!Number.isFinite(settings.feedbackSeconds)||settings.feedbackSeconds<0||settings.feedbackSeconds>60){
       setError('Check trainer options: positive iteration cap / BB, valid target, delay 0–30 and threshold 0–100.');return
     }
-    const token=++generation.current;stopWorker();live.current=null;setView(null);setFeedback(null);setFeedbackVisible(false);setError('');setLoading(true)
+    const token=++generation.current;stopWorker();live.current=null;setView(null);setReviews([]);setReviewIndex(null);setAutoVisible(false);scrollReview.current=false;setError('');setLoading(true)
     try{
       const source=sources[selected==='random'?Math.floor(Math.random()*sources.length):Number(selected)]
       const capture=decodeTrainer(await source.read())
@@ -230,10 +247,16 @@ export default function CompactTrainer({userId}:{userId:string}){
       const target=rngTarget(d.actions,d.row.mix,h.roll,h.settings.invert)
       const loss=actionLoss(d.row,index),hit=index===target
       const grade=hit?'Correct RNG':d.row.mix[index]*100>h.settings.threshold?'Mixing mistake':'Error'
-      setFeedback({actions:d.actions,displays:d.actions.map(a=>describeTrainerAction(a,h.committed,d.player,h.streetBase,h.capture.rules.pot,h.capture.rules.stack)),row:d.row,chosen:index,target,roll:h.roll,loss,grade,inverted:h.settings.invert,board:[...h.board],combo:h.hands[h.hero]})
+      // Capture the original decision, before commitments or board advance.
+      // Keep plain snapshots only, so review never needs a solver or worker.
+      const sequence=h.history.filter(entry=>'action' in entry&&entry.reviewIndex!==undefined).length
+      const snapshot:Feedback={actions:d.actions.map(a=>({...a})),displays:d.actions.map(a=>describeTrainerAction(a,h.committed,d.player,h.streetBase,h.capture.rules.pot,h.capture.rules.stack)),
+        row:{mix:[...d.row.mix],ev:[...d.row.ev]},chosen:index,target,roll:h.roll,loss,grade,inverted:h.settings.invert,board:[...h.board],combo:h.hands[h.hero],
+        pot:h.capture.rules.pot+h.committed[0]+h.committed[1],sequence}
+      setReviews(previous=>[...previous,snapshot])
       setStats(s=>({...s,decisions:s.decisions+1,hits:s.hits+Number(hit),errors:s.errors+Number(grade==='Error'),
         evCount:s.evCount+Number(loss!==null),loss:s.loss+(loss??0)}))
-      await apply(h,token,index);await drive(h,token)
+      await apply(h,token,index,sequence);await drive(h,token)
     }catch(e){failed(h,token,e)}
   }
   function setFiles(files:FileList|null){
@@ -343,17 +366,40 @@ export default function CompactTrainer({userId}:{userId:string}){
           </button>)}
           {view.ended&&<button className="ct-primary ct-next" onClick={()=>void deal()}>Deal next hand</button>}
         </div>
-        {feedback&&feedbackVisible&&<section className={'ct-feedback ct-grade-'+(feedback.grade==='Correct RNG'?'correct':feedback.grade==='Error'?'error':'mixing')} aria-label="Last action feedback">
-          <div className="ct-feedback-head"><div className="ct-cards ct-feedback-cards">{trainerCombos[feedback.combo].map(c=><Card id={c} key={c}/>)}</div>
-            <div><h3>{feedback.grade==='Correct RNG'?'✓':feedback.grade==='Error'?'×':'−'} {feedback.grade}</h3><small>{['Flop','Turn','River'][feedback.board.length-3]} · RNG {feedback.roll}</small></div>
+        {reviews.length>0&&<div className="ct-review-toolbar">
+          <button type="button" className="ct-review" onClick={()=>openReview(reviews.length-1)}>Review last decision</button>
+          <span>{reviews.length} saved {reviews.length===1?'decision':'decisions'} · click a Hero action in history</span>
+        </div>}
+        {feedback&&feedbackVisible&&<section ref={reviewPanel} className={'ct-feedback ct-grade-'+(feedback.grade==='Correct RNG'?'correct':feedback.grade==='Error'?'error':'mixing')} aria-label="Decision feedback">
+          <div className="ct-review-controls">
+            <strong>{reviewIndex===null?'Latest feedback':'Review'} · {feedback.sequence+1} / {reviews.length}</strong>
+            <div>
+              <button type="button" disabled={feedback.sequence===0} onClick={()=>openReview(feedback.sequence-1)} aria-label="Previous decision">‹</button>
+              <button type="button" disabled={feedback.sequence===reviews.length-1} onClick={()=>openReview(feedback.sequence+1)} aria-label="Next decision">›</button>
+              {reviewIndex===null?<button type="button" onClick={()=>openReview(feedback.sequence)}>Keep open</button>:<button type="button" onClick={closeReview}>Close review</button>}
+            </div>
           </div>
+          <div className="ct-feedback-head"><div className="ct-cards ct-feedback-cards">{trainerCombos[feedback.combo].map(c=><Card id={c} key={c}/>)}</div>
+            <div><h3>{feedback.grade==='Correct RNG'?'✓':feedback.grade==='Error'?'×':'−'} {feedback.grade}</h3><small>{['Flop','Turn','River'][feedback.board.length-3]} · RNG {feedback.roll} · Pot {amount(feedback.pot)}</small></div>
+          </div>
+          <div className="ct-review-board" aria-label="Board at this decision"><div className="ct-cards ct-feedback-cards">{feedback.board.map(c=><Card id={c} key={c}/>)}</div></div>
           <div className="ct-mix" aria-label="Strategy frequencies in RNG order">{bands.filter(b=>b.end>b.start).map(b=><span key={b.index} style={{width:(b.end-b.start)+'%',background:feedback.displays[b.index].color}}/>)}<i className="ct-rng-marker" style={{left:feedback.roll+'%'}}/></div>
           {bands.map(({index:i})=><div className={'ct-feedback-row'+(i===feedback.chosen?' ct-chosen':'')+(i===feedback.target?' ct-target':'')} key={i} style={actionStyle(feedback.displays[i])}><span>{actionText(feedback.displays[i])}{i===feedback.chosen&&<small> · Selected</small>}{i===feedback.target&&<small> · RNG target</small>}</span><b>{(100*feedback.row.mix[i]).toFixed(1)}%</b><span>{feedback.row.ev[i]===null?'—':amount(feedback.row.ev[i]!)}</span></div>)}
           <small>EV loss: {feedback.loss===null?'unavailable':amount(feedback.loss)}</small>
         </section>}
       </div><aside className="ct-history"><h3>Betting history</h3>
-        <button className={'ct-review'+(reviewLast?' ct-review-active':'')} aria-pressed={reviewLast} disabled={!feedback} onClick={()=>setReviewLast(v=>!v)}>Last action</button>
-        {view.history.map((entry,i)=>'action' in entry?<div className="ct-history-action" key={i} style={actionStyle(entry.action)}><small>{entry.player===view.hero?'Hero':'Villain'}</small><span>{actionText(entry.action)}</span></div>:<p key={i} className={entry.street?'ct-history-street':undefined}>{entry.text}</p>)}
+        <button type="button" className="ct-review" disabled={!reviews.length} onClick={()=>openReview(reviews.length-1)}>Review last decision</button>
+        {view.history.map((entry,i)=>{
+          if(!('action' in entry))return <p key={i} className={entry.street?'ct-history-street':undefined}>{entry.text}</p>
+          const index=entry.reviewIndex,review=index===undefined?undefined:reviews[index]
+          return review&&index!==undefined?<button type="button" key={i}
+            className={'ct-history-action ct-history-review'+(reviewIndex===index?' ct-review-selected':'')}
+            style={actionStyle(entry.action)} onClick={()=>openReview(index)} aria-pressed={reviewIndex===index}
+            title="Review this decision">
+            <small>Hero · Decision {index+1} <span className={'ct-review-grade ct-review-'+(review.grade==='Correct RNG'?'correct':review.grade==='Error'?'error':'mixing')}>{review.grade==='Correct RNG'?'✓':review.grade==='Error'?'×':'−'}</span></small>
+            <span>{actionText(entry.action)}</span><small className="ct-review-hint">View feedback ›</small>
+          </button>:<div className="ct-history-action" key={i} style={actionStyle(entry.action)}><small>{entry.player===view.hero?'Hero':'Villain'}</small><span>{actionText(entry.action)}</span></div>
+        })}
         {view.terminal&&([0,1] as const).map(p=>view.awards[p]>0&&<p key={'award'+p}>{p===view.hero?'Hero':'Villain'} receives {amount(view.prizes[p])}{view.returned[p]>0?' + '+amount(view.returned[p])+' returned':''}</p>)}
         {view.rake>0&&<p>Rake {amount(view.rake)}</p>}
       </aside></div>
