@@ -1,27 +1,40 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { evaluate } from './cards.ts'
 import { actionLoss, dealTrainer, decodeTrainer, drawCard, normalizedMix, propagateFlop, rngTarget,
   trainerCard, trainerCombos, turnConfig, weightedIndex, type Pair, type TrainerAction, type TrainerCapture,
   type TrainerRow } from './compactTrainer.ts'
+import { chipCounts, chipDenominations, chipColors, chipScales, describeTrainerAction, trainerTableAmounts,
+  trainerSettlement, trainerFeedbackBands, type DisplayAction } from './trainerPresentation.js'
 import './compact-trainer.css'
 
 type Decision={player:0|1;actions:TrainerAction[];row:TrainerRow}
 type RemoteNode=({kind:'decision';committed:Pair<number>}&Decision)|{kind:'chance';runouts:{card:number;child:number}[]}|{kind:'terminal';winner:number|null}
 type WorkerReply={type:'result';node:RemoteNode;iteration?:number;exploitability?:number;pot?:number}
 type Source={name:string;read:()=>Promise<ArrayBuffer>}
-type Settings={hero:'0'|'1'|'random';target:number;iterations:number;delay:number;threshold:number;invert:boolean;bb:number;showBB:boolean}
+type Settings={hero:'0'|'1'|'random';target:number;iterations:number;delay:number;threshold:number;invert:boolean;bb:number;showBB:boolean;feedbackSeconds:number}
+type HistoryEntry={text:string;street?:boolean}|{player:0|1;action:DisplayAction}
 type Hand={capture:TrainerCapture;name:string;hero:0|1;hands:Pair<number>;board:number[];ranges:Pair<Float64Array>;
-  committed:Pair<number>;flopNode:number;turnBase:number;onTurn:boolean;ipAggressor:boolean;decision:Decision|null;
-  roll:number;pending:boolean;ended:boolean;terminal:boolean;awards:Pair<number>;history:string[];status:string;settings:Settings}
-type Feedback={actions:TrainerAction[];row:TrainerRow;chosen:number;target:number;roll:number;loss:number|null;grade:string}
+  committed:Pair<number>;streetBase:number;flopNode:number;turnBase:number;onTurn:boolean;ipAggressor:boolean;decision:Decision|null;
+  roll:number;pending:boolean;ended:boolean;terminal:boolean;awards:Pair<number>;prizes:Pair<number>;returned:Pair<number>;rake:number;
+  lastActions:Pair<DisplayAction|null>;folded:0|1|null;history:HistoryEntry[];status:string;settings:Settings}
+type Feedback={actions:TrainerAction[];displays:DisplayAction[];row:TrainerRow;chosen:number;target:number;roll:number;loss:number|null;grade:string;inverted:boolean;board:number[];combo:number}
 type Stats={hands:number;terminal:number;decisions:number;hits:number;errors:number;evCount:number;loss:number}
 const initialStats:Stats={hands:0,terminal:0,decisions:0,hits:0,errors:0,evCount:0,loss:0}
-const defaults:Settings={hero:'random',target:.2,iterations:2000,delay:2,threshold:1,invert:true,bb:10,showBB:false}
+const defaults:Settings={hero:'random',target:.2,iterations:2000,delay:2,threshold:1,invert:true,bb:10,showBB:false,feedbackSeconds:5}
 const delay=(ms:number)=>new Promise<void>(resolve=>setTimeout(resolve,ms))
 const message=(e:unknown)=>e instanceof Error?e.message:String(e)
 function Card({id,hidden=false}:{id:number;hidden?:boolean}){
   const c=trainerCard(id),s=c[1],glyph=({s:'♠',h:'♥',d:'♦',c:'♣'} as Record<string,string>)[s]
   return <span className={'ct-card '+(hidden?'ct-back':'ct-suit-'+s)} aria-label={hidden?'Hidden card':c}>{hidden?'◆':<>{c[0]}<small>{glyph}</small></>}</span>
+}
+function ChipPile({amount}:{amount:number}){
+  if(amount<=0)return null
+  const counts=chipCounts(amount)
+  return <div className="ct-chip-pile" aria-label={String(amount)+' chips'} title={counts.map((n,i)=>n?String(n)+' × '+chipDenominations[i]:null).filter(Boolean).join(', ')}>
+    {counts.map((count,i)=>count>0&&<div key={i} className="ct-chip-stack" style={{'--chip-color':chipColors[i],'--chip-size':(23*chipScales[i])+'px',height:(13+Math.min(count,12)*3)+'px'} as CSSProperties}>
+      {Array.from({length:Math.min(count,12)},(_,j)=><i key={j} className="ct-chip" style={{bottom:j*3+'px'}}/>)}
+    </div>)}
+  </div>
 }
 function startingSettings(userId:string):Settings{
   try {
@@ -29,7 +42,7 @@ function startingSettings(userId:string):Settings{
     if(!s||typeof s!=='object')return defaults
     const value={...defaults,...s}
     if(!['0','1','random'].includes(value.hero)||![value.target,value.iterations,value.delay,value.threshold,value.bb].every(Number.isFinite)||
-       value.target<0||value.iterations<1||value.iterations>100000||value.delay<0||value.delay>30||value.threshold<0||value.threshold>100||value.bb<=0)return defaults
+       value.target<0||value.iterations<1||value.iterations>100000||value.delay<0||value.delay>30||value.threshold<0||value.threshold>100||value.bb<=0||!Number.isFinite(value.feedbackSeconds)||value.feedbackSeconds<0||value.feedbackSeconds>60)return defaults
     return value
   }catch{return defaults}
 }
@@ -43,6 +56,15 @@ export default function CompactTrainer({userId}:{userId:string}){
   const [error,setError]=useState('')
   const [view,setView]=useState<Hand|null>(null)
   const [feedback,setFeedback]=useState<Feedback|null>(null)
+  const [feedbackVisible,setFeedbackVisible]=useState(false)
+  const [reviewLast,setReviewLast]=useState(false)
+  useEffect(()=>{
+    if(!feedback)return
+    setFeedbackVisible(reviewLast||settings.feedbackSeconds>0)
+    if(reviewLast||settings.feedbackSeconds<=0)return
+    const timer=window.setTimeout(()=>setFeedbackVisible(false),settings.feedbackSeconds*1000)
+    return ()=>window.clearTimeout(timer)
+  },[feedback,reviewLast,settings.feedbackSeconds])
   const [stats,setStats]=useState<Stats>(initialStats)
   const generation=useRef(0),libraryGeneration=useRef(0),live=useRef<Hand|null>(null),worker=useRef<Worker|null>(null)
   const rejectWorker=useRef<((reason:Error)=>void)|null>(null)
@@ -51,26 +73,22 @@ export default function CompactTrainer({userId}:{userId:string}){
     rejectWorker.current?.(Error('Cancelled'));rejectWorker.current=null
   }
   useEffect(()=>()=>{generation.current++;libraryGeneration.current++;stopWorker()},[])
-  const publish=(h:Hand)=>setView({...h,board:[...h.board],committed:[...h.committed],history:[...h.history],awards:[...h.awards]})
+  const publish=(h:Hand)=>setView({...h,board:[...h.board],committed:[...h.committed],history:[...h.history],awards:[...h.awards],prizes:[...h.prizes],returned:[...h.returned],lastActions:[...h.lastActions]})
   function check(h:Hand,token:number){if(token!==generation.current||live.current!==h)throw Error('Cancelled')}
   function stop(){
     ++generation.current;stopWorker();setLoading(false)
     const h=live.current
-    if(h&&!h.ended){h.ended=true;h.pending=false;h.decision=null;h.status='Hand cancelled';h.history.push(h.status);publish(h)}
+    if(h&&!h.ended){h.ended=true;h.pending=false;h.decision=null;h.status='Hand cancelled';h.history.push({text:h.status});publish(h)}
   }
   function finish(h:Hand,winner:number|null,reason:string){
     h.ended=true;h.pending=false;h.decision=null;h.status=reason
     if(winner!==null){
       h.terminal=true
-      const matched=Math.min(...h.committed),pot=h.capture.rules.pot+2*matched
-      const rawRake=pot*(h.capture.rules.rakePercent??0)/100,cap=h.capture.rules.rakeCap??0
-      const net=pot-(cap>0?Math.min(rawRake,cap):rawRake)
-      h.awards=winner===2?(Number.isInteger(net)?[Math.ceil(net/2),Math.floor(net/2)]:[net/2,net/2]):winner===0?[net,0]:[0,net]
-      // Return uncalled chips separately before awarding the matched pot.
-      for(const p of [0,1] as const)h.awards[p]+=h.committed[p]-matched
-      h.history.push(reason+' · '+(winner===2?'Split pot':winner===h.hero?'Hero wins':'Villain wins'))
+      const settled=trainerSettlement(h.capture.rules.pot,h.committed,winner,h.capture.rules.rakePercent,h.capture.rules.rakeCap)
+      h.awards=settled.awards;h.prizes=settled.prizes;h.returned=settled.returned;h.rake=settled.rake
+      h.history.push({text:reason+' · '+(winner===2?'Split pot':winner===h.hero?'Hero wins':'Villain wins')})
       setStats(s=>({...s,terminal:s.terminal+1}))
-    }else h.history.push(reason)
+    }else h.history.push({text:reason})
     publish(h);stopWorker()
   }
   function showdown(h:Hand){
@@ -109,7 +127,8 @@ export default function CompactTrainer({userId}:{userId:string}){
     }else if(node.kind==='chance'){
       if(h.committed.every(n=>n===h.capture.rules.stack)){showdown(h);return}
       const card=drawCard(h.board,h.hands,Math.random,node.runouts.map(r=>r.card))
-      h.board.push(card);h.history.push('River · '+trainerCard(card));h.status='Loading river strategy';publish(h)
+      h.streetBase=h.committed[0];h.lastActions=[null,null]
+      h.board.push(card);h.history.push({text:'River · '+trainerCard(card),street:true});h.status='Loading river strategy';publish(h)
       const reply=await request(h,token,{type:'inspect',id:node.runouts.find(r=>r.card===card)!.child})
       await enterRemote(h,token,reply.node)
     }else{
@@ -121,13 +140,14 @@ export default function CompactTrainer({userId}:{userId:string}){
     if(h.capture.continuationProblem){finish(h,null,h.capture.continuationProblem);return}
     if(h.committed[0]!==h.committed[1])throw Error('Unmatched turn commitments')
     if(h.hands.some((id,p)=>h.ranges[p][id]<=0)){finish(h,null,'Off-strategy action left a dealt hand outside the conditional range');return}
-    h.board.push(drawCard(h.board,h.hands));h.history.push('Turn · '+trainerCard(h.board[3]))
+    h.board.push(drawCard(h.board,h.hands));h.history.push({text:'Turn · '+trainerCard(h.board[3]),street:true})
+    h.streetBase=h.committed[0];h.lastActions=[null,null]
     h.turnBase=h.committed[0];h.onTurn=true;h.decision=null;h.status='Preparing conditional turn solve';publish(h)
     const config=turnConfig(h.capture,h.board,h.ranges,h.turnBase,h.ipAggressor)
     const reply=await request(h,token,{type:'start',config,max:h.settings.iterations,target:h.settings.target})
     if(reply.exploitability!==undefined&&reply.pot){
       const pct=100*reply.exploitability/reply.pot
-      h.history.push('Conditional turn: '+pct.toFixed(3)+'% · '+reply.iteration+' iterations'+(pct>h.settings.target?' (iteration cap; target not met)':''))
+      h.history.push({text:'Conditional turn: '+pct.toFixed(3)+'% · '+reply.iteration+' iterations'+(pct>h.settings.target?' (iteration cap; target not met)':'')})
     }
     await enterRemote(h,token,reply.node)
   }
@@ -137,14 +157,16 @@ export default function CompactTrainer({userId}:{userId:string}){
     if(!d||!d.actions[k])throw Error('Invalid action')
     const action=d.actions[k]
     if(action.total!==h.committed[d.player]+action.paid)throw Error('Continuation commitment mismatch')
-    h.history.push((d.player===h.hero?'Hero':'Villain')+' · '+action.label+' ('+action.paid+' chips paid)')
+    const display=describeTrainerAction(action,h.committed,d.player,h.streetBase,h.capture.rules.pot,h.capture.rules.stack)
+    h.lastActions[d.player]=display
+    h.history.push({player:d.player,action:display})
     h.committed[d.player]=action.total
     if(!h.onTurn){
       propagateFlop(h.ranges,h.capture.nodes[h.flopNode],k)
       if(action.kind==='bet'||action.kind==='raise')h.ipAggressor=d.player===1
     }
     h.decision=null
-    if(action.kind==='fold'){finish(h,1-d.player,'Fold');return}
+    if(action.kind==='fold'){h.folded=d.player;finish(h,1-d.player,'Fold');return}
     if(h.committed.every(n=>n===h.capture.rules.stack)){showdown(h);return}
     if(!h.onTurn){
       if(typeof action.next==='number')flopDecision(h,action.next)
@@ -178,18 +200,18 @@ export default function CompactTrainer({userId}:{userId:string}){
   async function deal(){
     if(!sources.length)return
     if(!Number.isFinite(settings.target)||settings.target<0||!Number.isInteger(settings.iterations)||settings.iterations<1||settings.iterations>100000||
-       !Number.isFinite(settings.delay)||settings.delay<0||settings.delay>30||!Number.isFinite(settings.threshold)||settings.threshold<0||settings.threshold>100||!Number.isFinite(settings.bb)||settings.bb<=0){
+       !Number.isFinite(settings.delay)||settings.delay<0||settings.delay>30||!Number.isFinite(settings.threshold)||settings.threshold<0||settings.threshold>100||!Number.isFinite(settings.bb)||settings.bb<=0||!Number.isFinite(settings.feedbackSeconds)||settings.feedbackSeconds<0||settings.feedbackSeconds>60){
       setError('Check trainer options: positive iteration cap / BB, valid target, delay 0–30 and threshold 0–100.');return
     }
-    const token=++generation.current;stopWorker();live.current=null;setView(null);setFeedback(null);setError('');setLoading(true)
+    const token=++generation.current;stopWorker();live.current=null;setView(null);setFeedback(null);setFeedbackVisible(false);setError('');setLoading(true)
     try{
       const source=sources[selected==='random'?Math.floor(Math.random()*sources.length):Number(selected)]
       const capture=decodeTrainer(await source.read())
       if(token!==generation.current)return
       const hero=(settings.hero==='random'?(Math.random()<.5?0:1):Number(settings.hero)) as 0|1
       const h:Hand={capture,name:source.name,hero,hands:dealTrainer(capture.ranges),board:[...capture.board],
-        ranges:[capture.ranges[0].slice(),capture.ranges[1].slice()],committed:[0,0],flopNode:0,turnBase:0,onTurn:false,
-        ipAggressor:false,decision:null,roll:0,pending:true,ended:false,terminal:false,awards:[0,0],history:['Flop · '+capture.rules.board.join(' ')],
+        ranges:[capture.ranges[0].slice(),capture.ranges[1].slice()],committed:[0,0],streetBase:0,flopNode:0,turnBase:0,onTurn:false,
+        ipAggressor:false,decision:null,roll:0,pending:true,ended:false,terminal:false,awards:[0,0],prizes:[0,0],returned:[0,0],rake:0,lastActions:[null,null],folded:null,history:[{text:'Flop · '+capture.rules.board.join(' '),street:true}],
         status:'Dealing',settings:{...settings}}
       live.current=h;setStats(s=>({...s,hands:s.hands+1}));flopDecision(h,0);setLoading(false);publish(h)
       try{await drive(h,token)}catch(e){failed(h,token,e)}
@@ -204,7 +226,7 @@ export default function CompactTrainer({userId}:{userId:string}){
       const target=rngTarget(d.actions,d.row.mix,h.roll,h.settings.invert)
       const loss=actionLoss(d.row,index),hit=index===target
       const grade=hit?'Correct RNG':d.row.mix[index]*100>h.settings.threshold?'Mixing mistake':'Error'
-      setFeedback({actions:d.actions,row:d.row,chosen:index,target,roll:h.roll,loss,grade})
+      setFeedback({actions:d.actions,displays:d.actions.map(a=>describeTrainerAction(a,h.committed,d.player,h.streetBase,h.capture.rules.pot,h.capture.rules.stack)),row:d.row,chosen:index,target,roll:h.roll,loss,grade,inverted:h.settings.invert,board:[...h.board],combo:h.hands[h.hero]})
       setStats(s=>({...s,decisions:s.decisions+1,hits:s.hits+Number(hit),errors:s.errors+Number(grade==='Error'),
         evCount:s.evCount+Number(loss!==null),loss:s.loss+(loss??0)}))
       await apply(h,token,index);await drive(h,token)
@@ -235,17 +257,38 @@ export default function CompactTrainer({userId}:{userId:string}){
       stop();setSources(entries);setSelected('random')
     }catch(e){if(token===libraryGeneration.current)setError(message(e))}
   }
-  const amount=(n:number)=>settings.showBB?(n/settings.bb).toFixed(2)+' bb':Number(n.toFixed(2)).toLocaleString()+' chips'
+  const amount=(n:number)=>settings.showBB?
+    Number((n/settings.bb).toFixed(3)).toLocaleString('en-US',{maximumFractionDigits:3})+' BB':
+    n.toLocaleString('en-US',{maximumFractionDigits:3})+' chips'
+  const actionText=(a:DisplayAction)=>a.name+(a.amount!==null?(a.to?' to ':' ')+amount(a.amount):'')+(a.percentage!==null?' ('+a.percentage+'%)':'')
+  const actionStyle=(a:DisplayAction)=>({'--action-color':a.color} as CSSProperties)
+  const table=view?trainerTableAmounts(view.capture.rules.pot,view.committed,view.streetBase):null
   const seat=(p:0|1)=>{
-    if(!view)return null
+    if(!view||!table)return null
     const hero=p===view.hero,active=!view.ended&&view.decision?.player===p
+    const wager=view.terminal?0:table.wagers[p]
+    const last=view.lastActions[p]
     return <div className={'ct-seat '+(hero?'ct-hero':'ct-villain')+(active?' ct-active':'')}>
-      <div className="ct-cards">{trainerCombos[view.hands[p]].map(c=><Card key={c} id={c} hidden={!hero&&!view.ended}/>)}</div>
-      <div className="ct-name">{hero?'Hero':'Villain'} · {p===0?'OOP':'IP'} <strong>{amount(view.capture.rules.stack-view.committed[p]+view.awards[p])}</strong></div>
-      {!view.ended&&view.committed[p]>0&&<small>Invested {amount(view.committed[p])}</small>}
-      {view.ended&&view.terminal&&view.awards[p]>0&&<small>Award / return {amount(view.awards[p])}</small>}
+      <div className="ct-seat-body">
+        <div className={'ct-cards'+(view.folded===p?' ct-folded':'')}>{trainerCombos[view.hands[p]].map(c=><Card key={c} id={c} hidden={!hero&&!view.ended}/>)}</div>
+        <div className="ct-name">{p===1&&<span className="ct-dealer" title="IP / dealer">D</span>}
+          <span>{hero?'Hero':'Villain'} <small>{p===0?'OOP':'IP'}</small></span>
+          <strong>{amount(view.capture.rules.stack-view.committed[p]+view.awards[p])}</strong>
+          {hero&&!view.ended&&!view.pending&&active&&<span className="ct-rng"><small>RNG</small>{view.roll}</span>}
+        </div>
+      </div>
+      <div className="ct-wager">
+        {view.terminal?<>{view.prizes[p]>0&&<><ChipPile amount={view.prizes[p]}/><span className="ct-win">{view.prizes[1-p]>0?'Split':'Wins'} {amount(view.prizes[p])}</span></>}
+          {view.returned[p]>0&&<span className="ct-return">Returned {amount(view.returned[p])}</span>}</>:<>
+          <ChipPile amount={wager}/>
+          {last&&<span className="ct-action-tag" style={actionStyle(last)} title={last.original+' · paid '+amount(last.paid)}>{actionText(last)}</span>}
+          {wager>0&&<span className="ct-wager-total">{amount(wager)}</span>}
+        </>}
+      </div>
     </div>
   }
+  const decisionActions=view?.decision?.actions.map(a=>describeTrainerAction(a,view.committed,view.decision!.player,view.streetBase,view.capture.rules.pot,view.capture.rules.stack))??[]
+  const bands=feedback?trainerFeedbackBands(feedback.actions,feedback.row.mix,feedback.inverted):[]
   return <section className="compact-trainer">
     <header className="ct-header"><div><h1>Postflop Trainer</h1><p>GTOSolver compact flop strategies · conditional browser turn/river solver</p></div>
       <button onClick={()=>setStats(initialStats)}>Reset statistics</button></header>
@@ -263,6 +306,7 @@ export default function CompactTrainer({userId}:{userId:string}){
         <label>Villain delay (s)<input type="number" min="0" max="30" step=".5" value={settings.delay} onChange={e=>setSettings(s=>({...s,delay:Number(e.target.value)}))}/></label>
         <label>Mixing threshold (%)<input type="number" min="0" max="100" step=".5" value={settings.threshold} onChange={e=>setSettings(s=>({...s,threshold:Number(e.target.value)}))}/></label>
         <label>Chips per BB<input type="number" min="1" value={settings.bb} onChange={e=>setSettings(s=>({...s,bb:Number(e.target.value)}))}/></label>
+        <label>Feedback duration (s)<input type="number" min="0" max="60" step="1" value={settings.feedbackSeconds} onChange={e=>setSettings(s=>({...s,feedbackSeconds:Number(e.target.value)}))}/></label>
         <label><input type="checkbox" checked={settings.invert} onChange={e=>setSettings(s=>({...s,invert:e.target.checked}))}/> Invert RNG</label>
         <label><input type="checkbox" checked={settings.showBB} onChange={e=>setSettings(s=>({...s,showBB:e.target.checked}))}/> Show BB</label>
       </div></details>
@@ -273,24 +317,43 @@ export default function CompactTrainer({userId}:{userId:string}){
     {loading&&<p role="status">Reading compact solution…</p>}
     {view&&<><p className="ct-source">{view.name} · saved iteration {view.capture.iteration.toLocaleString()} {view.capture.continuationProblem?' · Flop only':''}</p>
       {view.capture.continuationProblem&&<p className="ct-warning">{view.capture.continuationProblem}</p>}
-      <div className="ct-workspace"><div>
+      <div className="ct-workspace"><div className="ct-play-area">
         <div className="ct-table">
           {seat((1-view.hero) as 0|1)}
-          <div className="ct-center"><div className="ct-cards">{view.board.map(c=><Card key={c} id={c}/>)}</div>
-            <strong>Pot {amount(view.ended&&view.terminal?0:view.capture.rules.pot+view.committed[0]+view.committed[1])}</strong>
-            <span role="status">{view.status}</span></div>
+          <div className="ct-center">
+            <span className="ct-total-pot">Total pot: {amount(view.terminal?0:table!.total)}</span>
+            <div className="ct-cards ct-board">{view.board.map(c=><Card key={c} id={c}/>)}
+              {Array.from({length:5-view.board.length},(_,i)=><span className="ct-card-placeholder" key={'empty'+i}/>)}</div>
+            <div className="ct-settled">
+              <ChipPile amount={view.terminal?0:table!.settled}/>
+              <span className="ct-pot-amount">Pot {amount(view.terminal?0:table!.settled)}</span>
+              {view.terminal&&view.rake>0&&<small>Rake {amount(view.rake)}</small>}
+            </div>
+          </div>
           {seat(view.hero)}
+          <span className="ct-table-status" role="status">{view.status}</span>
         </div>
         <div className="ct-actions">
-          {!view.ended&&!view.pending&&view.decision?.player===view.hero&&<><span className="ct-rng"><small>RNG</small>{view.roll}</span>
-            {view.decision.actions.map((a,i)=><button className={'ct-action ct-'+a.kind} key={i} onClick={()=>void choose(i)}>{a.label}<small>{amount(a.paid)}</small></button>)}</>}
+          {!view.ended&&!view.pending&&view.decision?.player===view.hero&&decisionActions.map((a,i)=><button className="ct-action" style={actionStyle(a)} key={i} title={a.original+(a.paid?' · Pays '+amount(a.paid):'')} onClick={()=>void choose(i)}>
+            <strong>{a.name}{a.to?' to':''}</strong>
+            {a.amount!==null&&<span>{amount(a.amount)}{a.percentage!==null&&<small> ({a.percentage}%)</small>}</span>}
+          </button>)}
+          {view.ended&&<button className="ct-primary ct-next" onClick={()=>void deal()}>Deal next hand</button>}
         </div>
-        {feedback&&<section className="ct-feedback" aria-label="Last action feedback"><h3>{feedback.grade} · RNG {feedback.roll}</h3>
-          <div className="ct-mix">{feedback.actions.map((a,i)=><span className={'ct-'+a.kind} key={i} style={{width:100*feedback.row.mix[i]+'%'}}/>)}</div>
-          {feedback.actions.map((a,i)=><div className="ct-feedback-row" key={i}><span>{a.label}{i===feedback.chosen?' · Selected':''}{i===feedback.target?' · RNG target':''}</span><b>{(100*feedback.row.mix[i]).toFixed(1)}%</b><span>{feedback.row.ev[i]===null?'—':amount(feedback.row.ev[i]!)}</span></div>)}
+        {feedback&&feedbackVisible&&<section className={'ct-feedback ct-grade-'+(feedback.grade==='Correct RNG'?'correct':feedback.grade==='Error'?'error':'mixing')} aria-label="Last action feedback">
+          <div className="ct-feedback-head"><div className="ct-cards ct-feedback-cards">{trainerCombos[feedback.combo].map(c=><Card id={c} key={c}/>)}</div>
+            <div><h3>{feedback.grade==='Correct RNG'?'✓':feedback.grade==='Error'?'×':'−'} {feedback.grade}</h3><small>{['Flop','Turn','River'][feedback.board.length-3]} · RNG {feedback.roll}</small></div>
+          </div>
+          <div className="ct-mix" aria-label="Strategy frequencies in RNG order">{bands.filter(b=>b.end>b.start).map(b=><span key={b.index} style={{width:(b.end-b.start)+'%',background:feedback.displays[b.index].color}}/>)}<i className="ct-rng-marker" style={{left:feedback.roll+'%'}}/></div>
+          {bands.map(({index:i})=><div className={'ct-feedback-row'+(i===feedback.chosen?' ct-chosen':'')+(i===feedback.target?' ct-target':'')} key={i} style={actionStyle(feedback.displays[i])}><span>{actionText(feedback.displays[i])}{i===feedback.chosen&&<small> · Selected</small>}{i===feedback.target&&<small> · RNG target</small>}</span><b>{(100*feedback.row.mix[i]).toFixed(1)}%</b><span>{feedback.row.ev[i]===null?'—':amount(feedback.row.ev[i]!)}</span></div>)}
           <small>EV loss: {feedback.loss===null?'unavailable':amount(feedback.loss)}</small>
         </section>}
-      </div><aside className="ct-history"><h3>Betting history</h3>{view.history.map((line,i)=><p key={i}>{line}</p>)}</aside></div>
+      </div><aside className="ct-history"><h3>Betting history</h3>
+        <button className={'ct-review'+(reviewLast?' ct-review-active':'')} aria-pressed={reviewLast} disabled={!feedback} onClick={()=>setReviewLast(v=>!v)}>Last action</button>
+        {view.history.map((entry,i)=>'action' in entry?<div className="ct-history-action" key={i} style={actionStyle(entry.action)}><small>{entry.player===view.hero?'Hero':'Villain'}</small><span>{actionText(entry.action)}</span></div>:<p key={i} className={entry.street?'ct-history-street':undefined}>{entry.text}</p>)}
+        {view.terminal&&([0,1] as const).map(p=>view.awards[p]>0&&<p key={'award'+p}>{p===view.hero?'Hero':'Villain'} receives {amount(view.prizes[p])}{view.returned[p]>0?' + '+amount(view.returned[p])+' returned':''}</p>)}
+        {view.rake>0&&<p>Rake {amount(view.rake)}</p>}
+      </aside></div>
     </>}
     <div className="ct-stats"><span>Dealt <b>{stats.hands}</b></span><span>Finished <b>{stats.terminal}</b></span><span>Decisions <b>{stats.decisions}</b></span>
       <span>RNG hits <b>{stats.decisions?(100*stats.hits/stats.decisions).toFixed(1)+'%':'—'}</b></span><span>Errors <b>{stats.errors}</b></span>

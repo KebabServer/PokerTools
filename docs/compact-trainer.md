@@ -60,9 +60,8 @@ remains intact.
 - Default turn target 0.2% and 2000 iterations; a cap-limited result is
   labelled. Cancellation terminates the worker. Strategy/EVs are conditional,
   not the original full-tree continuation.
-- Options persist per user in localStorage. Statistics are session-only.
-  This first version has a responsive table, history and last feedback,
-  not the desktop sound/animation or Open Solution workflow.
+- The poker table separates the settled pot from current-street wagers and draws the desktop's exact seven chip denominations. Large piles are visually capped only; chip accounting remains exact. Bets/calls show paid chips, raises/jams show street-local raise-to totals and actual rounded post-call-pot percentages. The desktop action palette is shared by the action bar, history and RNG feedback. The dealer marker, active seat outline, reveal on end, returned wagers, and pot awards follow the same conventions.
+- Options persist per user in localStorage. Statistics are session-only. Feedback duration defaults to five seconds; Last action keeps the latest strategy and RNG visible. Desktop sound, full chip/card animations, and Open Solution are not implemented.
 
 Local checks: npm test, npm run build, then npm run dev. The existing Vite
 base /PokerTools/ is used for worker URLs. No new backend service.
