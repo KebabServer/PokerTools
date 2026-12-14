@@ -19,6 +19,7 @@ const Notes = lazy(() => import('./Notes.tsx'))
 const PreflopViewer = lazy(() => import('./PreflopViewer.tsx'))
 const GtoLibrary = lazy(() => import('./GtoLibrary.tsx'))
 const TurnRiverLab = lazy(() => import('./TurnRiverLab.tsx'))
+const CompactTrainer = lazy(() => import('./CompactTrainer.tsx'))
 
 const tabs = [
   { id: 'replayer', label: 'Replayer', compactLabel: 'Replay', name: 'Hand Replayer', Icon: Spade },
@@ -28,6 +29,7 @@ const tabs = [
   { id: 'flop-viewer', label: 'Flop Viewer', compactLabel: 'Flop', name: 'Flop Viewer', Icon: Layers3 },
   { id: 'flop-reports', label: 'Flop Reports', compactLabel: 'Reports', name: 'Flop Reports', Icon: ChartColumn },
   { id: 'solver', label: 'Solver', name: 'Solver', Icon: Cpu },
+  { id: 'trainer', label: 'Trainer', name: 'Postflop Trainer', Icon: Spade },
   { id: 'notes', label: 'Notes', name: 'Notes', Icon: NotebookPen },
   { id: 'library', label: 'Library', name: 'Library', Icon: BookOpen },
   { id: 'settings', label: 'Settings', name: 'Settings', Icon: SlidersHorizontal },
@@ -138,6 +140,7 @@ function Workspace({ session }: { session: Session }) {
       {openedTabs.has('solver') && <div hidden={tool !== 'solver'}>
         <Suspense fallback={<p role="status">Loading solver…</p>}><TurnRiverLab userId={session.user.id} flopLaunch={flopLaunch} /></Suspense>
       </div>}
+      {tool === 'trainer' && <Suspense fallback={<p role="status">Loading trainer…</p>}><CompactTrainer userId={session.user.id} /></Suspense>}
       {openedTabs.has('notes') && <div hidden={tool !== 'notes'}>
         <Suspense fallback={<p role="status">Loading notes…</p>}>
           <Notes userId={session.user.id} active={tool === 'notes'} locked={signingOut} flushRef={flushNotes} />

@@ -152,6 +152,42 @@ function createSolverCore() {
     if(sizes.length>8) throw Error('Specify at most eight positive sizes per bet/raise list.');
     return sizes;
   }
+  // GTOSolver trainer continuations use its geometric, multiplier and
+  // explicit-jam syntax. This opt-in path does not alter ordinary lab solves.
+  function nativeTrainerSizes(arr,raises=false) {
+    if(!Array.isArray(arr))throw Error('Missing native bet/raise list.');
+    const specs=arr.map(value=>{
+      if(typeof value==='number'&&Number.isFinite(value)&&value>0&&value<=1000)return {kind:0,value};
+      if(value==='a')return {kind:2,value:0};
+      if(value==='e')return {kind:1,value:0};
+      if(typeof value==='string'&&/^\d+e$/.test(value)){
+        const n=Number(value.slice(0,-1));if(n>=1&&n<=100)return {kind:1,value:n};
+      }
+      if(raises&&typeof value==='string'&&/^\d+(?:\.\d+)?x$/.test(value)){
+        const n=Number(value.slice(0,-1));if(n>=2&&n<=1000)return {kind:3,value:n};
+      }
+      throw Error('Unsupported GTOSolver sizing: '+value);
+    });
+    const unique=[...new Map(specs.map(x=>[x.kind+':'+x.value,x])).values()].sort((a,b)=>a.kind-b.kind||a.value-b.value);
+    if(unique.length>8)throw Error('Too many native sizes.');
+    return unique;
+  }
+  function nativeTrainerBetOptions(sizes,pot,c,p,toCall,lastRaise,stack,allIn,street,streetBase,limit){
+    const opponent=c[1-p],afterCall=pot+toCall,remaining=stack-opponent,options=[];
+    for(const spec of sizes){
+      let amount;
+      if(spec.kind===0)amount=afterCall*spec.value/100;
+      else if(spec.kind===1)amount=0.5*afterCall*Math.expm1(Math.log1p(2*remaining/afterCall)/(spec.value||3-street));
+      else if(spec.kind===2)amount=remaining;
+      else amount=(spec.value-1)*(opponent-streetBase);
+      const total=Math.min(stack,opponent+Math.max(toCall?lastRaise:1,Math.round(Math.min(amount,remaining))));
+      const fraction=spec.kind===0?spec.value:100*(total-opponent)/afterCall;
+      options.push({total:total>limit?stack:total,fraction});
+    }
+    if(allIn&&remaining>0)options.push({total:stack,fraction:0});
+    options.sort((a,b)=>a.total-b.total);
+    return options.filter((a,i)=>a.total>opponent&&(!i||a.total!==options[i-1].total));
+  }
   // Betting math depends on public contributions, not the card identities.
   // Reuse the immutable sizing results while building each distinct history.
   function bettingTemplates(){
@@ -423,7 +459,7 @@ function createSolverCore() {
   // Every path still has a separate logical ID and every canonical decision
   // has its own numerical state. Shapes never identify information sets.
   function planMultiStreetTree(pot,stack,betSizes,raisesByStreet,donkSizes,maxRaises,allIn,board,
-    turnSamples,riverSamples,seed,entryAggressor,packed,suitGroup,requestedLocks,players,maxTemplateBytes){
+    turnSamples,riverSamples,seed,entryAggressor,packed,suitGroup,requestedLocks,players,maxTemplateBytes,nativeTrainer=null){
     const isFlop=board.length===3,rootStreet=isFlop?0:1,betOptions=bettingTemplates(),shapes=new Map();
     const contributions=new Map(),descriptors=new Map();
     let terminalIndex=0;
@@ -481,14 +517,14 @@ function createSolverCore() {
       return intern(['chance',street,...c,prior].join('/'),()=>{
         const count=street===0?turnSamples:riverSamples;
         const child=closed?(street===0?closeStreet(1,c,null):terminal(2,'showdown',c,null)):
-          decision(street+1,0,c,0,1,0,prior,null);
+          decision(street+1,0,c,0,1,0,prior,null,c[0]);
         return {...shapeData(street,c),chance:true,closed,child,count,span:bounded(1+count*child.span)};
       });
     }
-    function decision(street,p,c,checks,lastRaise,raises,previousAggressor,currentAggressor){
+    function decision(street,p,c,checks,lastRaise,raises,previousAggressor,currentAggressor,streetBase=0){
       const toCall=c[1-p]-c[p];
       if(toCall===0&&c[p]===stack)return closeStreet(street,c,currentAggressor);
-      return intern(['decision',street,p,...c,checks,lastRaise,raises,previousAggressor,currentAggressor].join('/'),()=>{
+      return intern(['decision',street,p,...c,checks,lastRaise,raises,previousAggressor,currentAggressor,nativeTrainer?streetBase:0].join('/'),()=>{
         const data=shapeData(street,c),actions=[];
         const donkOpportunity=p===0&&checks===0&&toCall===0&&previousAggressor===1;
         let span=1;
@@ -499,22 +535,24 @@ function createSolverCore() {
         }
         if(toCall===0){
           const child=checks===1?closeStreet(street,c,currentAggressor):
-            decision(street,1-p,c,1,lastRaise,raises,previousAggressor,currentAggressor);
+            decision(street,1-p,c,1,lastRaise,raises,previousAggressor,currentAggressor,streetBase);
           add('check','Check',c[p],child);
         }else{
           add('fold','Fold',c[p],terminal(street,'fold',c,1-p));
           const next=[...c];next[p]+=toCall;
           add('call','Call '+toCall,next[p],closeStreet(street,next,currentAggressor));
         }
-        if(toCall===0||(raises<maxRaises&&c[p]+toCall<stack&&c[1-p]<stack)){
+        const raiseCap=nativeTrainer?.dont3bet?.[street]?Math.min(maxRaises,1):maxRaises;
+        if(toCall===0||(raises<raiseCap&&c[p]+toCall<stack&&c[1-p]<stack)){
           const useDonk=donkOpportunity&&donkSizes[street]!==null;
           const sizing=toCall?raisesByStreet[street][p]:useDonk?donkSizes[street]:betSizes[street][p];
-          for(const {total,fraction} of betOptions(sizing,data.pot,c,p,toCall,lastRaise,stack,allIn)){
+          const options=nativeTrainer?nativeTrainerBetOptions(sizing,data.pot,c,p,toCall,lastRaise,stack,allIn,street,streetBase,nativeTrainer.allInLimit):betOptions(sizing,data.pot,c,p,toCall,lastRaise,stack,allIn);
+          for(const {total,fraction} of options){
             const label=total===stack?'All-in '+(total-c[p]):
               (toCall?'Raise ':useDonk?'Donk ':'Bet ')+fraction+'%';
             const next=[...c];next[p]=total;
             const child=decision(street,1-p,next,0,Math.max(lastRaise,total-c[1-p]),
-              raises+Number(toCall>0),previousAggressor,p);
+              raises+Number(toCall>0),previousAggressor,p,streetBase);
             add(toCall?'raise':'bet',label,total,child);
           }
         }
@@ -1406,7 +1444,14 @@ function createSolverCore() {
     // in Float64 before rescaling, and the same scale applies to matching.
     const regretScale=mixed?2**(-Math.min(1023,Math.floor(Math.log2(Math.max(pot,stack))))):1;
     const planes=statePlanes(precision,equilibrium==='qre',gtoAlgorithm);
-    const sizes=[parseSizes(config.sizes0),parseSizes(config.sizes1)];
+    const nativeTrainer=config.nativeTrainerSizing??null;
+    if(nativeTrainer&&(!isTurn||!Number.isInteger(nativeTrainer.allInLimit)||
+       nativeTrainer.allInLimit< -stack||nativeTrainer.allInLimit>stack||
+       !Array.isArray(nativeTrainer.dont3bet)||nativeTrainer.dont3bet.length!==3))
+      throw Error('Invalid native trainer turn sizing rules.');
+    const parseBet=nativeTrainer?nativeTrainerSizes:parseSizes;
+    const parseRaise=nativeTrainer?value=>nativeTrainerSizes(value,true):parseSizes;
+    const sizes=[parseBet(config.sizes0),parseBet(config.sizes1)];
     const maxRaises=Number(config.maxRaises),allIn=!!config.allIn;
     if(!Number.isInteger(maxRaises)||maxRaises<0||maxRaises>4)throw Error('Maximum raises must be 0–4.');
     const scores=preview||isFlop||isTurn?null:showdownScores(board),blocked=new Uint8Array(52);
@@ -1462,22 +1507,22 @@ function createSolverCore() {
       jointZ+=players[0].priors[i]*(1-cardMass[a]-cardMass[b]+(oj>=0?opp.priors[oj]:0));
     }
     if(jointZ<=1e-12)throw Error('No mutually compatible OOP and IP hands exist.');
-    const turnSizes=isTurn||isFlop?[parseSizes(config.turnSizes0??config.sizes0),parseSizes(config.turnSizes1??config.sizes1)]:null;
+    const turnSizes=isTurn||isFlop?[parseBet(config.turnSizes0??config.sizes0),parseBet(config.turnSizes1??config.sizes1)]:null;
     // null means an older configuration: preserve its one-list turn action tree.
     // [] is an explicit 'no donk bet sizes' choice.
-    const turnDonkSizes0=turnSizes&&config.turnDonkSizes0!=null?parseSizes(config.turnDonkSizes0):null;
+    const turnDonkSizes0=turnSizes&&config.turnDonkSizes0!=null?parseBet(config.turnDonkSizes0):null;
     const turnEntryMode=config.turnEntryMode??(turnDonkSizes0!==null?'ip-aggressor':'normal');
     if(!['normal','ip-aggressor'].includes(turnEntryMode))throw Error('Invalid prior-flop action for turn-only solving.');
     const flopEntryMode=config.flopEntryMode??'normal';
     const riverEntryMode=config.riverEntryMode??'normal';
     if(!['normal','ip-aggressor'].includes(flopEntryMode))throw Error('Invalid preflop aggressor for flop-only solving.');
     if(!['normal','ip-aggressor'].includes(riverEntryMode))throw Error('Invalid prior-turn action for river-only solving.');
-    const riverDonkSizes0=config.riverDonkSizes0!=null?parseSizes(config.riverDonkSizes0):null;
+    const riverDonkSizes0=config.riverDonkSizes0!=null?parseBet(config.riverDonkSizes0):null;
     const flopDonkSizes0=isFlop&&config.flopDonkSizes0!=null?parseSizes(config.flopDonkSizes0):null;
     const flopSizes=isFlop?[parseSizes(config.flopSizes0??config.turnSizes0??config.sizes0),parseSizes(config.flopSizes1??config.turnSizes1??config.sizes1)]:null;
     // Missing lists preserve the legacy shared sizing; explicit [] disables that type.
-    const raisesByStreet={river:[parseSizes(config.raiseSizes0??sizes[0]),parseSizes(config.raiseSizes1??sizes[1])]};
-    if(turnSizes)raisesByStreet.turn=[parseSizes(config.turnRaiseSizes0??turnSizes[0]),parseSizes(config.turnRaiseSizes1??turnSizes[1])];
+    const raisesByStreet={river:[config.raiseSizes0==null?sizes[0]:parseRaise(config.raiseSizes0),config.raiseSizes1==null?sizes[1]:parseRaise(config.raiseSizes1)]};
+    if(turnSizes)raisesByStreet.turn=[config.turnRaiseSizes0==null?turnSizes[0]:parseRaise(config.turnRaiseSizes0),config.turnRaiseSizes1==null?turnSizes[1]:parseRaise(config.turnRaiseSizes1)];
     if(flopSizes)raisesByStreet.flop=[parseSizes(config.flopRaiseSizes0??flopSizes[0]),parseSizes(config.flopRaiseSizes1??flopSizes[1])];
     const maxNodes=config.maxNodes==null?maxTreeRecords:Number(config.maxNodes);
     if(!Number.isSafeInteger(maxNodes)||maxNodes<20||maxNodes>maxTreeRecords)
@@ -1521,7 +1566,7 @@ function createSolverCore() {
       plan=planMultiStreetTree(pot,stack,[flopSizes,turnSizes,sizes],frequencyStreets.map(s=>raisesByStreet[s]),
         [flopDonkSizes0,turnDonkSizes0,riverDonkSizes0],maxRaises,allIn,board,turnSamples,riverSamples??48,
         isFlop?flopSamplingSeed:0,(isFlop?flopEntryMode:turnEntryMode)==='ip-aggressor'?1:null,
-        packed,base,requestedLocks,players,Math.min(workerLimit/3,256*MiB));
+        packed,base,requestedLocks,players,Math.min(workerLimit/3,256*MiB),nativeTrainer);
       ({capacity,boardRows}=estimateTreeCapacity(plan,players,planes,config,explicitCompact?'compact':'dense',workerLimit,residentLimit));
       const failure=treeCapacityFailure(capacity,maxNodes,Number(config.treeHeapLimitBytes)||Infinity);
       if(failure){
