@@ -7,17 +7,24 @@ combo IDs; the app's cdhs evaluator is converted explicitly.
 
 ## Existing compact files
 
-Build GTOSolver at the revision containing the trainer export and run:
+Open original GTOSolver compact flop saves directly: GTOC v5 and v6
+(frequency-only) and v7 and v8 (saved per-action EVs). No export command,
+conversion, re-solving the flop, or GTOSolver modifications are needed.
 
-```
-gtosolver export-trainer As8h3d.gtoc --output As8h3d.trainer.json
-```
+The browser rebuilds the native flop tree in depth-first decision order,
+including forced opening modes, all-in conversion, numeric and formula
+sizes, suit-orbit row compression, full and partial flop node locks,
+then normalizes the action-major saved average plane. Zero-average rows
+fall back to positive regret matching. The rules/EV checksums, learner
+length, and (where present) saved EV action labels and physical combo IDs
+must agree. Unsupported or inconsistent files fail rather than invent a
+strategy. Older portable .trainer.json files and compact files containing
+the optional portable payload remain readable. Full native checkpoints
+are not supported.
 
-This restores only the saved flop learner and exports its actual policies,
-without solving. New v7/v8 compact saves include portable policies in the
-checksummed EV payload, so can be opened directly. Old v5–v8 files require
-the converter; old saves without EVs provide frequency-only feedback. Full
-native learner checkpoints are not browser checkpoints.
+Later-street locks are included in the suit-orbit reconstruction but are
+not yet supported by the conditional turn/river worker. Frequency-only
+files cannot provide original flop action EVs.
 
 For a static library on Pages, copy the files into a folder under Vite
 `public/` and create an index.json such as:

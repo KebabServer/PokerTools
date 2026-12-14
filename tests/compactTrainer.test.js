@@ -153,3 +153,16 @@ test('native suit orbits, fixed flop locks and regret fallback',()=>{
   for(const row of fallback.nodes[0].rows.values())assert.deepEqual(row.mix,[.25,.75])
   for(const row of fallback.nodes[2].rows.values())assert.deepEqual(row.mix,[.5,.5])
 })
+
+test('native partial lock constraints and all-in conversion',()=>{
+  const rules={board:['As','8h','3d'],pot:100,stack:100,ranges:[[['AhAd',1]],[['JhJd',1]]],
+    flopSizes0:[25,50],flopSizes1:[],flopRaiseSizes1:[],maxRaises:0,useSuitIsomorphism:false,
+    nodeLocks:[{history:['Flop'],percentages:[20,-1,-1]}]}
+  const c=decodeTrainer(originalGtoc(rules,6,Array(7).fill(0),[0,1,3,2,8,2,8]))
+  const mix=c.nodes[0].rows.get(oop).mix
+  mix.forEach((v,i)=>assert.ok(Math.abs(v-[.2,.2,.6][i])<1e-12))
+  const jam=decodeTrainer(originalGtoc({...rules,flopSizes0:['e'],allInThreshold:20,nodeLocks:[]},
+    5,Array(4).fill(0),[1,3,2,8]))
+  assert.equal(jam.nodes[0].actions[1].label,'All-in 100')
+  assert.equal(jam.nodes[2].actions[1].next,'runout')
+})
