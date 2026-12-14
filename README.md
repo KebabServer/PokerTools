@@ -25,11 +25,42 @@ Sign in at the site entrance and sign out from **Settings**. Use **Save hand** i
 
 **Settings** reads database size and stored file bytes through the member-only `pokertools_project_usage` function. Database headroom is an estimate against the 500 MB Free Plan limit. Use **Open Supabase Usage** for organization-wide storage and billing-cycle quotas such as bandwidth and monthly active users.
 
-## Deploy with GitHub Pages
+## Deploy with GitHub Pages (local build, no custom Actions workflow)
 
-1. In the repository, open **Settings → Pages**, then select **GitHub Actions** under **Build and deployment → Source**.
-2. For sign-in and the study tools, add `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` under **Settings → Secrets and variables → Actions → Variables**. Both values are public client configuration.
-3. Push to `main`, or run **Deploy PokerTools to GitHub Pages** from the Actions tab. Rerun the workflow after changing the variables. The workflow tests and builds the site, then publishes `dist/` under `/PokerTools/`.
+PokerTools publishes compiled static files from `main:/docs`. GitHub Pages
+cannot run the React/TypeScript build on a source-only push. The repository
+does not contain a custom Actions build/deployment workflow.
+
+One-time setup:
+
+1. Install Node.js 24 and run `npm ci`.
+2. Copy `.env.example` to `.env.local` and supply the actual Supabase URL and
+   **publishable** client key. Never use a secret/service-role key; Vite
+   intentionally embeds the public client configuration in the site.
+3. On a clean local `main` checkout, run `npm run pages:push` to create and push
+   the first compiled website. Then in [Settings → Pages](https://github.com/KebabServer/PokerTools/settings/pages),
+   select **Deploy from a branch**, **main**, **/docs**, and **Save**.
+   Do not switch to /docs before its first compiled index.html is present.
+
+For subsequent updates, commit your source changes locally on main, then run:
+
+```sh
+npm run pages:push
+```
+
+This tests and builds locally, copies only generated assets into docs/,
+preserves existing documentation, removes obsolete generated files recorded
+in its manifest, commits the website output, and pushes main normally.
+A failed test/build will not push anything. It requires a clean checkout
+and does not force-push. Alternatively, `npm run pages:build` prepares
+the assets for manual review and commit before a normal push.
+
+GitHub Pages publishes the already compiled website on branch updates.
+GitHub may still show its own built-in Pages publishing run; there is no
+custom GitHub Actions build or test job. A push that changes only source
+files (including browser edits or connector commits) does not rebuild the
+site; run the local publish command after pulling such updates. Local
+`npm run build` and `npm run preview` still use dist/.
 
 ## Using the tools
 

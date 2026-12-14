@@ -7,7 +7,9 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "test": "node --experimental-strip-types --test tests/*.test.js"
+    "test": "node --experimental-strip-types --test tests/*.test.js",
+    "pages:build": "node scripts/publish-pages.mjs build",
+    "pages:push": "node scripts/publish-pages.mjs push"
   },
   "dependencies": {
     "@supabase/supabase-js": "2.119.2",
