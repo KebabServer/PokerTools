@@ -20,7 +20,7 @@ const defaults:Settings={hero:'random',target:.2,iterations:2000,delay:2,thresho
 const delay=(ms:number)=>new Promise<void>(resolve=>setTimeout(resolve,ms))
 const message=(e:unknown)=>e instanceof Error?e.message:String(e)
 function Card({id,hidden=false}:{id:number;hidden?:boolean}){
-  const c=trainerCard(id),s=c[1],glyph={s:'♠',h:'♥',d:'♦',c:'♣'}[s]
+  const c=trainerCard(id),s=c[1],glyph=({s:'♠',h:'♥',d:'♦',c:'♣'} as Record<string,string>)[s]
   return <span className={'ct-card '+(hidden?'ct-back':'ct-suit-'+s)} aria-label={hidden?'Hidden card':c}>{hidden?'◆':<>{c[0]}<small>{glyph}</small></>}</span>
 }
 function startingSettings(userId:string):Settings{
@@ -65,7 +65,7 @@ export default function CompactTrainer({userId}:{userId:string}){
       const matched=Math.min(...h.committed),pot=h.capture.rules.pot+2*matched
       const rawRake=pot*(h.capture.rules.rakePercent??0)/100,cap=h.capture.rules.rakeCap??0
       const net=pot-(cap>0?Math.min(rawRake,cap):rawRake)
-      h.awards=winner===2?[net/2,net/2]:winner===0?[net,0]:[0,net]
+      h.awards=winner===2?(Number.isInteger(net)?[Math.ceil(net/2),Math.floor(net/2)]:[net/2,net/2]):winner===0?[net,0]:[0,net]
       // Return uncalled chips separately before awarding the matched pot.
       for(const p of [0,1] as const)h.awards[p]+=h.committed[p]-matched
       h.history.push(reason+' · '+(winner===2?'Split pot':winner===h.hero?'Hero wins':'Villain wins'))
@@ -241,7 +241,7 @@ export default function CompactTrainer({userId}:{userId:string}){
     const hero=p===view.hero,active=!view.ended&&view.decision?.player===p
     return <div className={'ct-seat '+(hero?'ct-hero':'ct-villain')+(active?' ct-active':'')}>
       <div className="ct-cards">{trainerCombos[view.hands[p]].map(c=><Card key={c} id={c} hidden={!hero&&!view.ended}/>)}</div>
-      <div className="ct-name">{hero?'Hero':'Villain'} · {p===0?'BB / OOP':'BTN / IP'} <strong>{amount(view.capture.rules.stack-view.committed[p]+view.awards[p])}</strong></div>
+      <div className="ct-name">{hero?'Hero':'Villain'} · {p===0?'OOP':'IP'} <strong>{amount(view.capture.rules.stack-view.committed[p]+view.awards[p])}</strong></div>
       {!view.ended&&view.committed[p]>0&&<small>Invested {amount(view.committed[p])}</small>}
       {view.ended&&view.terminal&&view.awards[p]>0&&<small>Award / return {amount(view.awards[p])}</small>}
     </div>
@@ -257,7 +257,7 @@ export default function CompactTrainer({userId}:{userId:string}){
       </select></label>
       <details><summary>Hosted library</summary><label>Manifest path<input value={manifest} placeholder="trainer-library/index.json" onChange={e=>setManifest(e.target.value)}/></label><button onClick={()=>void loadManifest()}>Load manifest</button></details>
       <details><summary>Options</summary><div className="ct-options">
-        <label>Hero<select value={settings.hero} onChange={e=>setSettings(s=>({...s,hero:e.target.value as Settings['hero']}))}><option value="random">Random</option><option value="0">BB / OOP</option><option value="1">BTN / IP</option></select></label>
+        <label>Hero<select value={settings.hero} onChange={e=>setSettings(s=>({...s,hero:e.target.value as Settings['hero']}))}><option value="random">Random</option><option value="0">OOP</option><option value="1">IP</option></select></label>
         <label>Turn exploitability (%)<input type="number" min="0" step=".1" value={settings.target} onChange={e=>setSettings(s=>({...s,target:Number(e.target.value)}))}/></label>
         <label>Turn iteration cap<input type="number" min="1" max="100000" value={settings.iterations} onChange={e=>setSettings(s=>({...s,iterations:Number(e.target.value)}))}/></label>
         <label>Villain delay (s)<input type="number" min="0" max="30" step=".5" value={settings.delay} onChange={e=>setSettings(s=>({...s,delay:Number(e.target.value)}))}/></label>

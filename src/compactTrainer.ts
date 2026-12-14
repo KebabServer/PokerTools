@@ -193,6 +193,7 @@ export function turnConfig(capture:TrainerCapture,board:number[],ranges:Pair<Flo
   const weights=ranges.map(range=>Float64Array.from(range,(w,id)=>blocked(id,board)?0:w))
   const sizes0=r.sizes0??[],sizes1=r.sizes1??[],turnSizes0=r.turnSizes0??sizes0,turnSizes1=r.turnSizes1??sizes1
   // Native all-in threshold is cumulative from the flop root.
+  if(r.allInThreshold!==undefined&&(!finite(r.allInThreshold)||r.allInThreshold<0||r.allInThreshold>100))fail('Invalid native all-in threshold')
   const cutoff=r.stack*(r.allInThreshold??100)
   let limit=Math.floor(cutoff/100)
   while(limit>0&&limit*100>cutoff)limit--
@@ -202,7 +203,7 @@ export function turnConfig(capture:TrainerCapture,board:number[],ranges:Pair<Flo
     turnRaiseSizes0:r.turnRaiseSizes0??turnSizes0,turnRaiseSizes1:r.turnRaiseSizes1??turnSizes1,
     turnDonkSizes0:r.turnDonkSizes0??null,riverDonkSizes0:r.riverDonkSizes0??null,
     turnEntryMode:ipAggressor?'ip-aggressor':'normal',maxRaises:r.maxRaises??0,allIn:r.allIn??false,
-    nativeTrainerSizing:{allInLimit:limit-invested,dont3bet:[false,!!r.turnDont3bet,!!r.riverDont3bet]},
-    useSuitIsomorphism:r.useSuitIsomorphism!==false,storageLayout:'compact',storagePrecision:'float32-regret',
+    nativeTrainerSizing:{allInLimit:Math.max(-stack,limit-invested),dont3bet:[false,!!r.turnDont3bet,!!r.riverDont3bet]},
+    useSuitIsomorphism:r.useSuitIsomorphism!==false,storageLayout:'compact',storagePrecision:'f32-regrets',
     maxNodes:1000000,memoryLimitBytes:512*1024*1024,gtoAlgorithm:'dcfr',equilibrium:'gto'}
 }
