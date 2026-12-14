@@ -1,3 +1,4 @@
+import { reconstructNativeFlop } from './nativeCompact.js'
 // GTOSolver portable compact checkpoint adapter. Both engines use rank-major
 // shdc card IDs and lexicographic unordered combo IDs. Do not mix with the
 // application's cdhs card IDs without converting suits.
@@ -22,7 +23,9 @@ type Size=number|string
 export type NativeRules={
   board:string[];pot:number;stack:number;ranges:Pair<[string,number][]>;
   rakePercent?:number;rakeCap?:number;maxRaises?:number;allIn?:boolean;allInThreshold?:number;
-  turnDont3bet?:boolean;riverDont3bet?:boolean;useSuitIsomorphism?:boolean;
+  flopDont3bet?:boolean;turnDont3bet?:boolean;riverDont3bet?:boolean;useSuitIsomorphism?:boolean;
+  flopOpening?:'normal'|'force-oop-bet'|'force-ip-bet';flopEntryMode?:'normal'|'ip-aggressor';
+  flopSizes0?:Size[];flopSizes1?:Size[];flopRaiseSizes0?:Size[];flopRaiseSizes1?:Size[];flopDonkSizes0?:Size[];
   sizes0?:Size[];sizes1?:Size[];raiseSizes0?:Size[];raiseSizes1?:Size[];
   turnSizes0?:Size[];turnSizes1?:Size[];turnRaiseSizes0?:Size[];turnRaiseSizes1?:Size[];
   turnDonkSizes0?:Size[];riverDonkSizes0?:Size[];
@@ -30,7 +33,7 @@ export type NativeRules={
 }
 export type TrainerCapture={rules:NativeRules;iteration:number;board:number[];ranges:Pair<Float64Array>;nodes:TrainerNode[];continuationProblem:string|null}
 type PortableNode=Omit<TrainerNode,'rows'>&{rows:[number,number[]][]}
-type Portable={format:string;rules:NativeRules;iteration:number;nodes:PortableNode[];decisions?:Record<string,{actions:string[];rows:[number,number|null,(number|null)[]][]}>}
+export type Portable={format:string;rules:NativeRules;iteration:number;nodes:PortableNode[];decisions?:Record<string,{actions:string[];rows:[number,number|null,(number|null)[]][]}>}
 const validInt=(n:unknown,min=0,max=Number.MAX_SAFE_INTEGER):n is number=>typeof n==='number'&&Number.isSafeInteger(n)&&n>=min&&n<=max
 function fail(s:string):never{throw Error(s)}
 const finite=(n:unknown):n is number=>typeof n==='number'&&Number.isFinite(n)
@@ -127,18 +130,26 @@ export function decodeTrainer(bytes:ArrayBuffer):TrainerCapture{
   if(u[0]!==71||u[1]!==84||u[2]!==79||u[3]!==67)return validatePortable(json(0,u.length))
   if(u.length<56)fail('Truncated GTOC header')
   const d=new DataView(bytes),version=d.getUint32(4,true)
-  if(version!==7&&version!==8)fail('Use GTOSolver export-trainer to convert this compact checkpoint (v5–v8 supported by converter)')
-  const len=d.getUint32(16,true),iteration=d.getInt32(20,true),scalars=d.getBigUint64(24,true)
-  if(len===0||len>64*1024*1024||iteration<0||d.getUint32(32,true)!==0||d.getFloat64(40,true)!==1||d.getBigUint64(48,true)!==0n||
+  if(![5,6,7,8].includes(version))fail('Expected an original GTOSolver compact flop save (GTOC v5–v8)')
+  const len=d.getUint32(16,true),iteration=d.getInt32(20,true),scalars=d.getBigUint64(24,true),algorithm=d.getUint32(36,true)
+  if(len===0||len>64*1024*1024||iteration<0||![0,3,6].includes(algorithm)||d.getUint32(32,true)!==0||d.getFloat64(40,true)!==1||d.getBigUint64(48,true)!==0n||
      scalars>BigInt(Math.floor(u.length/8)))fail('Invalid native checkpoint header')
-  const start=56+len,offset=start+8*Number(scalars)
-  if(offset+16>u.length||fnv64(u.subarray(56,start))!==d.getBigUint64(8,true))fail('Corrupted GTOC rules or learner length')
-  const size=d.getBigUint64(offset,true)
-  if(size===0n||size>256n*1024n*1024n||BigInt(offset+16)+size!==BigInt(u.length))fail('Invalid GTOC EV payload length')
-  if(fnv64(u.subarray(offset+16))!==d.getBigUint64(offset+8,true))fail('Corrupted GTOC strategy payload')
-  const rules=json(56,start),payload=json(offset+16,u.length)
-  if(!payload.trainer)fail('This compact save predates browser policies. Convert it with GTOSolver export-trainer; no re-solving required.')
-  return validatePortable({...payload.trainer,rules,iteration,decisions:payload.decisions})
+  const start=56+len,count=Number(scalars),offset=start+8*count
+  if(start>u.length||offset>u.length||fnv64(u.subarray(56,start))!==d.getBigUint64(8,true))fail('Corrupted GTOC rules or learner length')
+  const rules=json(56,start)
+  let decisions:Portable['decisions']
+  if(version===7||version===8){
+    if(offset+16>u.length)fail('Missing GTOC EV payload')
+    const size=d.getBigUint64(offset,true)
+    if(size===0n||size>256n*1024n*1024n||BigInt(offset+16)+size!==BigInt(u.length))fail('Invalid GTOC EV payload length')
+    if(fnv64(u.subarray(offset+16))!==d.getBigUint64(offset+8,true))fail('Corrupted GTOC strategy payload')
+    const payload=json(offset+16,u.length)
+    if(payload.trainer)return validatePortable({...payload.trainer,rules,iteration,decisions:payload.decisions})
+    decisions=payload.decisions
+    if(!decisions||typeof decisions!=='object'||Array.isArray(decisions)||!Object.keys(decisions).length)fail('Missing native flop EV decisions')
+  }else if(offset!==u.length)fail('Unexpected data after native compact learner planes')
+  return validatePortable(reconstructNativeFlop({rules,iteration,algorithm,scalars:count,decisions,
+    readRegret:i=>d.getFloat32(start+4*i,true),readAverage:i=>d.getFloat32(start+4*count+4*i,true)}))
 }
 export function weightedIndex(weights:ArrayLike<number>,random=Math.random){
   let sum=0,last=-1

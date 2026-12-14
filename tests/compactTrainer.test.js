@@ -102,3 +102,54 @@ test('raked trainer continuations use matched-pot rake and actual deviation gain
   assert.ok(Math.abs(shove.nodeReport(shove.game.root).hands[0][4][1]-144.5)<1e-8)
   assert.ok(Math.abs(shove.checkConvergence().exploitability-24.875)<1e-8)
 })
+
+
+function originalGtoc(rules,version,regrets,averages,decisions){
+  const encode=x=>new TextEncoder().encode(JSON.stringify(x))
+  const r=encode(rules),ev=version>=7?encode({decisions}):null
+  const start=56+r.length,offset=start+8*regrets.length
+  const out=new Uint8Array(offset+(ev?16+ev.length:0)),d=new DataView(out.buffer)
+  out.set([71,84,79,67]);d.setUint32(4,version,true);d.setBigUint64(8,fnv64(r),true)
+  d.setUint32(16,r.length,true);d.setInt32(20,30,true);d.setBigUint64(24,BigInt(regrets.length),true);d.setFloat64(40,1,true)
+  out.set(r,56)
+  regrets.forEach((v,i)=>d.setFloat32(start+4*i,v,true))
+  averages.forEach((v,i)=>d.setFloat32(start+4*regrets.length+4*i,v,true))
+  if(ev){d.setBigUint64(offset,BigInt(ev.length),true);d.setBigUint64(offset+8,fnv64(ev),true);out.set(ev,offset+16)}
+  return out.buffer
+}
+test('original compact v5-v8 reconstruct physical flop strategies without portable payload',()=>{
+  const rules={board:['As','8h','3d'],pot:100,stack:100,ranges:[[['AhAd',1],['KsQs',1]],[['JhJd',1]]],
+    flopSizes0:[50],flopSizes1:[],flopRaiseSizes1:[],maxRaises:0,useSuitIsomorphism:false}
+  // Native range order is lexicographic: KsQs precedes AhAd.
+  const ev={
+    '["Flop"]':{actions:['Check','Bet 50%'],rows:[[bluff,0,[0,0]],[oop,90,[85,95]]]},
+    '["Flop","Check"]':{actions:['Check'],rows:[[ip,0,[0]]]},
+    '["Flop","Bet 50%"]':{actions:['Fold','Call 50'],rows:[[ip,0,[0,0]]]}
+  }
+  for(const v of [5,6,7,8]){
+    const c=decodeTrainer(originalGtoc(rules,v,[0,0,0,0,0,0],[1,3,3,1,2,8],ev))
+    assert.deepEqual(c.nodes[0].rows.get(bluff).mix,[.25,.75])
+    assert.deepEqual(c.nodes[0].rows.get(oop).mix,[.75,.25])
+    assert.deepEqual(c.nodes[1].rows.get(ip).mix,[1])
+    assert.deepEqual(c.nodes[2].rows.get(ip).mix,[.2,.8])
+    assert.equal(c.nodes[2].actions[1].paid,50)
+    assert.equal(actionLoss(c.nodes[0].rows.get(oop),0),v>=7?10:null)
+  }
+  const wrong=structuredClone(ev);wrong['["Flop"]'].actions.reverse()
+  assert.throws(()=>decodeTrainer(originalGtoc(rules,8,[0,0,0,0,0,0],[1,3,3,1,2,8],wrong)),/does not match/)
+  assert.throws(()=>decodeTrainer(originalGtoc(rules,5,[0,0,0,0],[1,3,2,8])),/shorter/)
+})
+test('native suit orbits, fixed flop locks and regret fallback',()=>{
+  const rules={board:['As','8s','3s'],pot:100,stack:100,ranges:[
+    [['AhAd',1],['AhAc',1],['AdAc',1]],[['JhJd',1],['JhJc',1],['JdJc',1]]],
+    flopSizes0:[50],flopSizes1:[],maxRaises:0}
+  const c=decodeTrainer(originalGtoc(rules,6,[0,0,0,0],[1,3,2,8]))
+  for(const row of c.nodes[0].rows.values())assert.deepEqual(row.mix,[.25,.75])
+  for(const row of c.nodes[2].rows.values())assert.deepEqual(row.mix,[.2,.8])
+  const fixed={...rules,nodeLocks:[{history:['Flop'],percentages:[60,40]}]}
+  const locked=decodeTrainer(originalGtoc(fixed,5,[0,0],[2,8]))
+  for(const row of locked.nodes[0].rows.values())assert.deepEqual(row.mix,[.6,.4])
+  const fallback=decodeTrainer(originalGtoc(rules,5,[1,3,0,0],[0,0,0,0]))
+  for(const row of fallback.nodes[0].rows.values())assert.deepEqual(row.mix,[.25,.75])
+  for(const row of fallback.nodes[2].rows.values())assert.deepEqual(row.mix,[.5,.5])
+})
