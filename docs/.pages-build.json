@@ -1,0 +1,198 @@
+{
+  "format": 1,
+  "sourceHash": "55c2fd867f97e63f0de7880073424d8db772ff35270a917836e8dc285728b6e2",
+  "files": [
+    {
+      "path": ".nojekyll",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "apple-touch-icon.png",
+      "sha256": "a55b568bd474dcc43c9679e3635d0b1cd32fb9bd869157b1628855f8f983b913"
+    },
+    {
+      "path": "assets/CompactTrainer-8o4nMy5y.css",
+      "sha256": "c26d19674de259f286fb8ea4443f819fbdb9cf3efc92d60e9f08c156b43253a5"
+    },
+    {
+      "path": "assets/CompactTrainer-C3NKFYqp.js",
+      "sha256": "481942e32b41deb130db009445f1ddeb375232dac785fd62de661b2ef71843a7"
+    },
+    {
+      "path": "assets/FlopReports-B4xtDX0D.js",
+      "sha256": "d951eeb4518ca378a12fef969d50d42ba2b3546681e78b26beece7e17205e31e"
+    },
+    {
+      "path": "assets/FlopReports-CiX95WQa.css",
+      "sha256": "3e7c06cc9f9e59075425c7564ad21900102d5c93a0fb979a254b9402df6a3585"
+    },
+    {
+      "path": "assets/FlopViewer-BtHYVkBm.css",
+      "sha256": "ec5dee27210c555d110d9c7be7b49f2d5624dea805c7784a496c0f4a1b100208"
+    },
+    {
+      "path": "assets/FlopViewer-Cfkg4Rr3.js",
+      "sha256": "636d09cd0da3b80ea989c92086cd1b0f610253db436e1b0d252a8e838d306427"
+    },
+    {
+      "path": "assets/GtoLibrary-Brkg60Tx.js",
+      "sha256": "9e3f4dbaff66ceb2b61ad316911f9f36f0046e241f48449f0788904e0f6d126f"
+    },
+    {
+      "path": "assets/GtoLibrary-CsGa9OcW.css",
+      "sha256": "d756d3feaf8c0abae715a916dbc66d11714f501b159ca81694e3fb7fe9ee1660"
+    },
+    {
+      "path": "assets/Notes-C1SIBh3Q.js",
+      "sha256": "20a3bd82bc027a69a299309f2d0d271de0baef9abad7b96deec907d597fafcdf"
+    },
+    {
+      "path": "assets/Notes-pWUS_DtZ.css",
+      "sha256": "aa1ab66e12cb082528cffcbad6e841511af06aa935ea1ba364fed5b70a8dc16e"
+    },
+    {
+      "path": "assets/PreflopHandGrid-CTvCuK1I.css",
+      "sha256": "040f71e8a7d1725c9151841d6242e2852b2e4660f29f033a0619c8ddb2b5f237"
+    },
+    {
+      "path": "assets/PreflopHandGrid-DyBoUbzH.js",
+      "sha256": "7370a7ab11d5e1b45e8f1a60727648a2eeccbfafd3bc4f203016d534136b7398"
+    },
+    {
+      "path": "assets/PreflopViewer-C3hmlo_g.css",
+      "sha256": "5a2492c98b3c1f343e6cd8d7fab4ffb42800321f492ff97a1b9d1d047bb4d1af"
+    },
+    {
+      "path": "assets/PreflopViewer-oTYp9rvU.js",
+      "sha256": "0adddaef8ef27da0c1da25deb24c4555301a377568e8779ccadbd8368ea50490"
+    },
+    {
+      "path": "assets/TurnRiverLab-CLbmpnTJ.js",
+      "sha256": "51aee7f0061440c73bdcc4b10b196ea5baa7fc865db4d851b4bb36ddf5c7245a"
+    },
+    {
+      "path": "assets/arrow-right-earf6oaM.js",
+      "sha256": "7aac6ec659098e2813dc45baa80048afcde3cb1bb2269c080ce0f3f7d8db602b"
+    },
+    {
+      "path": "assets/cards-DF_MHG6d.js",
+      "sha256": "2abe35ed5f38467e3f1a87e6fcebdf99a9fb1046209584d69c8640b4dd935c1d"
+    },
+    {
+      "path": "assets/equity.worker-DgBer7xN.js",
+      "sha256": "1d5fabcf8acbabbe9b113bc84a5a8186b8bdf5926ff25232f4d8b4ec0c684ea8"
+    },
+    {
+      "path": "assets/flopRangeEquity.worker-Do4_bbvL.js",
+      "sha256": "3f9cd459f5c8a080d25d9fc06b1ed68ae4b69905ab6a8c2008f186ba8d5eabb7"
+    },
+    {
+      "path": "assets/flopReportCatalog-DtkPFybV.js",
+      "sha256": "6870f9faff1f740190cd023e94754cfb7671dd161f58d9257b6e3fa04bb7dae1"
+    },
+    {
+      "path": "assets/gtoFlopFormat-DlD3xsUK.js",
+      "sha256": "10280290de8055e9300f78ea77303bb88a4fa885971e71a4474eef2b44780ad2"
+    },
+    {
+      "path": "assets/gtoFlopResolve-Dm_JWwDK.js",
+      "sha256": "c4f7b931b3bc469406b3334f0cda2b8014563b8c6197bb1b19fc134efcfde312"
+    },
+    {
+      "path": "assets/index-BvFnczaZ.js",
+      "sha256": "b44532f3d00d6effa4fd9b8bfad0450eef7043d831047f88899cefda088ee04f"
+    },
+    {
+      "path": "assets/index-CzZKLk-3.css",
+      "sha256": "e87dfe66b88c42ac8da9a9da689157d58e48528eea0e02aeb43c71ec97109712"
+    },
+    {
+      "path": "assets/jsx-runtime-Wy9s6hX0.js",
+      "sha256": "bcb9f6586cd973c2fb2faa4a2d38d4b06660e2fe2806aaa0de1c39306ff0f69a"
+    },
+    {
+      "path": "assets/x-JcbNENL7.js",
+      "sha256": "c1eb9c92338b08e8a754a36f7a7e7963815f0e95b6a71e7b7e638ceea9defa33"
+    },
+    {
+      "path": "favicon.svg",
+      "sha256": "ca69c3c3bb7429036bc5a0b19d7ac8a9c8e38d2ee2df53f6e457d8f51436f928"
+    },
+    {
+      "path": "index.html",
+      "sha256": "c0a6927b13bff808188026676e57b5756e5bfe567a0c21fd5b6560c614d77a93"
+    },
+    {
+      "path": "turn-river-lab/algorithm-leaderboard.html",
+      "sha256": "2b13496f86880961786e25a4ac3bd3eac690bd17dad0e246eecf2f05493479c9"
+    },
+    {
+      "path": "turn-river-lab/algorithm-leaderboard.json",
+      "sha256": "e77997a6e7ba8d33e7096a4028b4bb79f445c0d0645028f69366df572d3f55cf"
+    },
+    {
+      "path": "turn-river-lab/checkpoint-format.js",
+      "sha256": "ed44b1d0068df08997b30512b690ac0ea3e9d845271cc78f55b030bd7afebf61"
+    },
+    {
+      "path": "turn-river-lab/compiled-traversal.js",
+      "sha256": "b67daefbb204c8bed35897367adb0bfe623d53fe68289cea4f7474a4a85b61a5"
+    },
+    {
+      "path": "turn-river-lab/core.js",
+      "sha256": "45bd94fc65f3e055350eecb88a754af98b7faa083804d90315b7fb7838c1fb89"
+    },
+    {
+      "path": "turn-river-lab/flop-combo-order.js",
+      "sha256": "266ac2d015187e888be60650ac604455922c3f4c27b295e90d9f45abbb9480ef"
+    },
+    {
+      "path": "turn-river-lab/flop-library.js",
+      "sha256": "035160c78264d9d7c1b192d28ab3e8cd66183d5de3cb5587a57597d9fefda5eb"
+    },
+    {
+      "path": "turn-river-lab/heuristic-multi-panel.js",
+      "sha256": "d498f3b61bbc34e8edc18ddb04fbbb15946ce1d2cfe26ba6e40a4e7f1666baf4"
+    },
+    {
+      "path": "turn-river-lab/heuristic-multi.js",
+      "sha256": "22af2484d64f116a16ece1213287175801449c5f21d3b18c8a0fd52342bf7244"
+    },
+    {
+      "path": "turn-river-lab/heuristic-panel.js",
+      "sha256": "b219ef34f64950b99ff5830d1b00c71551f5147724ecf435e7496d96b553d3d6"
+    },
+    {
+      "path": "turn-river-lab/heuristic-tester.js",
+      "sha256": "86e3ef0fb9aea04e4d7b4b13de42b81d36e0a567ba001a91b5af7c0319cabe8f"
+    },
+    {
+      "path": "turn-river-lab/pokertools-host.js",
+      "sha256": "3b1c8920df5afd703266a07d59e847b595dc9c2af2a4ff366be5865e172d3502"
+    },
+    {
+      "path": "turn-river-lab/source-kernel-data.js",
+      "sha256": "c5723b0ae05f036f7269a063cca9f160a3befe272f0d7fbfb4ab6ba1effd578b"
+    },
+    {
+      "path": "turn-river-lab/strategy-view.js",
+      "sha256": "4c3b7b4974488f595bf8e5a2660e3564614db3cbeed36c2d49cd25793387ffd4"
+    },
+    {
+      "path": "turn-river-lab/style.css",
+      "sha256": "fbec7a13c1a78679a09b1cda1a7787448a21e72ba5a0ed1b80d0e3cecbc7de76"
+    },
+    {
+      "path": "turn-river-lab/trainer-worker.js",
+      "sha256": "5a3ba852858533864ddc8a2e5aea49994096f6595141343f6e96d6b60f6d060f"
+    },
+    {
+      "path": "turn-river-lab/ui.js",
+      "sha256": "cffd922980314b0db83ac9ed573ceafe442de5a1c68d8f82ca8ba8aefa8121dc"
+    },
+    {
+      "path": "turn-river-lab/wasm-kernel-data.js",
+      "sha256": "9dc66fdc587c86429ce2a5e686c6daeb001d375b37489a8910a8b1a47665a9dd"
+    }
+  ]
+}
