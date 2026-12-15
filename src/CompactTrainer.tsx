@@ -55,7 +55,8 @@ export default function CompactTrainer({userId}:{userId:string}){
   useEffect(()=>{try{localStorage.setItem('compact-trainer-settings:'+userId,JSON.stringify(settings))}catch{}},[settings,userId])
   const [sources,setSources]=useState<Source[]>([])
   const [selected,setSelected]=useState('random')
-  const [manifest,setManifest]=useState('')
+  const [manifest,setManifest]=useState('trainer-library/index.json')
+  const [libraryStatus,setLibraryStatus]=useState('Looking for hosted library…')
   const [loading,setLoading]=useState(false)
   const [error,setError]=useState('')
   const [view,setView]=useState<Hand|null>(null)
@@ -94,6 +95,7 @@ export default function CompactTrainer({userId}:{userId:string}){
     rejectWorker.current?.(Error('Cancelled'));rejectWorker.current=null
   }
   useEffect(()=>()=>{generation.current++;libraryGeneration.current++;stopWorker()},[])
+  useEffect(()=>{void loadManifest('trainer-library/index.json',true)},[])
   const publish=(h:Hand)=>setView({...h,board:[...h.board],committed:[...h.committed],history:[...h.history],awards:[...h.awards],prizes:[...h.prizes],returned:[...h.returned],lastActions:[...h.lastActions]})
   function check(h:Hand,token:number){if(token!==generation.current||live.current!==h)throw Error('Cancelled')}
   function stop(){
@@ -261,19 +263,19 @@ export default function CompactTrainer({userId}:{userId:string}){
   }
   function setFiles(files:FileList|null){
     if(!files?.length)return
-    ++libraryGeneration.current;stop();setError('')
+    ++libraryGeneration.current;stop();setError('');setLibraryStatus('Local saves selected')
     setSources(Array.from(files).map(file=>({name:file.name,read:()=>file.arrayBuffer()})));setSelected('random')
   }
-  async function loadManifest(){
+  async function loadManifest(path=manifest,automatic=false){
     const token=++libraryGeneration.current
     try{
       setError('')
       const base=new URL(import.meta.env.BASE_URL,location.origin)
-      const url=new URL(manifest,base)
+      const url=new URL(path,base)
       if(url.origin!==location.origin||!url.pathname.startsWith(base.pathname))throw Error('Use a same-site manifest under the PokerTools Pages folder')
-      const response=await fetch(url);if(!response.ok)throw Error('Cannot read trainer manifest')
+      const response=await fetch(url,{cache:'no-cache'});if(!response.ok){if(automatic&&response.status===404){if(token===libraryGeneration.current)setLibraryStatus('No hosted library yet');return}throw Error('Cannot read trainer manifest')}
       const json=await response.json() as {files?:{name:string;path:string}[]}
-      if(!Array.isArray(json.files)||!json.files.length||json.files.length>10000)throw Error('Invalid trainer library manifest')
+      if(!Array.isArray(json.files)||json.files.length>10000)throw Error('Invalid trainer library manifest')
       const entries=json.files.map(file=>{
         if(typeof file?.name!=='string'||typeof file.path!=='string')throw Error('Invalid manifest entry')
         const path=new URL(file.path,url)
@@ -281,8 +283,8 @@ export default function CompactTrainer({userId}:{userId:string}){
         return {name:file.name,read:async()=>{const r=await fetch(path);if(!r.ok)throw Error('Cannot read '+file.name);return r.arrayBuffer()}}
       })
       if(token!==libraryGeneration.current)return
-      stop();setSources(entries);setSelected('random')
-    }catch(e){if(token===libraryGeneration.current)setError(message(e))}
+      stop();setSources(entries);setSelected('random');setLibraryStatus(entries.length?entries.length.toLocaleString()+' hosted solutions loaded':'Hosted library is empty')
+    }catch(e){if(token===libraryGeneration.current){setLibraryStatus('Hosted library unavailable');if(!automatic)setError(message(e))}}
   }
   const amount=(n:number)=>settings.showBB?
     Number((n/settings.bb).toFixed(3)).toLocaleString('en-US',{maximumFractionDigits:3})+' BB':
@@ -326,6 +328,7 @@ export default function CompactTrainer({userId}:{userId:string}){
         {sources.map((s,i)=><option value={i} key={i}>{s.name}</option>)}
       </select></label>
       <details><summary>Hosted library</summary><label>Manifest path<input value={manifest} placeholder="trainer-library/index.json" onChange={e=>setManifest(e.target.value)}/></label><button onClick={()=>void loadManifest()}>Load manifest</button></details>
+      <span className="ct-source" role="status">{libraryStatus}</span>
       <details><summary>Options</summary><div className="ct-options">
         <label>Hero<select value={settings.hero} onChange={e=>setSettings(s=>({...s,hero:e.target.value as Settings['hero']}))}><option value="random">Random</option><option value="0">OOP</option><option value="1">IP</option></select></label>
         <label>Turn exploitability (%)<input type="number" min="0" step=".1" value={settings.target} onChange={e=>setSettings(s=>({...s,target:Number(e.target.value)}))}/></label>

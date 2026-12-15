@@ -5,6 +5,7 @@ import { existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, rmSync, co
 import { dirname, join, resolve, relative, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { loadEnv } from 'vite'
+import { scanTrainerLibrary, publishTrainerLibrary, isLibraryChange } from './trainer-library.mjs'
 
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..')
 process.chdir(root)
@@ -18,7 +19,11 @@ const docs=join(root,'docs'),dist=join(root,'dist'),manifestPath=join(docs,'.pag
 const mode=process.argv[2]??'build'
 if(!['build','push'].includes(mode))throw Error('Expected build or push')
 if(git('branch','--show-current')!=='main')throw Error('Switch to main first')
-if(git('status','--porcelain','--untracked-files=normal'))throw Error('Commit or stash changes first; build only a clean main checkout')
+// Only explicit trainer saves may be added/removed by the deployment itself.
+const changes=execFileSync('git',['status','--porcelain=v1','-z','--untracked-files=all','--no-renames'],{cwd:root,encoding:'utf8'}).split('\0').filter(Boolean)
+if(changes.some(line=>!isLibraryChange(line.slice(3))))throw Error('Commit or stash unrelated changes first; only public/trainer-library save changes may be published automatically')
+const trainerFiles=scanTrainerLibrary(join(root,'public','trainer-library'))
+console.log('Trainer library: '+trainerFiles.length+' compact/portable saves (public on GitHub Pages)')
 
 const env=loadEnv('production',root,'VITE_')
 let url
@@ -30,6 +35,7 @@ const sha=git('rev-parse','HEAD')
 runNpm('test')
 runNpm('run','build')
 if(!existsSync(join(dist,'index.html')))throw Error('Vite did not produce dist/index.html')
+publishTrainerLibrary(trainerFiles,join(dist,'trainer-library'))
 writeFileSync(join(dist,'.nojekyll'),'')
 const portable=p=>p.split(sep).join('/')
 function list(dir){
@@ -76,7 +82,8 @@ for(const p of generated){
 }
 // Fingerprint the actual build inputs, not the commit ID, so a docs-only
 // publication commit does not force another rebuild.
-const inputs=git('ls-tree','-r','HEAD','--','src','public','index.html','package.json','package-lock.json','tsconfig.json','vite.config.ts')
+if(mode==='push'&&changes.length)git('add','-A','--','public/trainer-library')
+const inputs=git('ls-files','-s','--','src','public','scripts','index.html','package.json','package-lock.json','tsconfig.json','vite.config.ts')
 writeFileSync(manifestPath,JSON.stringify({format:1,sourceHash:createHash('sha256').update(inputs).digest('hex'),files:hashes},null,2)+'\n')
 console.log('Prepared '+generated.length+' static files in docs/ from '+sha.slice(0,7))
 if(mode==='push'){
@@ -86,4 +93,4 @@ if(mode==='push'){
   }
   // Push source and compiled files together. Never force-push.
   execFileSync('git',['push','origin','main'],{stdio:'inherit',cwd:root})
-}else console.log('Review and commit docs/, then git push origin main; Pages must use main /docs.')
+}else console.log('Review and commit docs/ and any trainer save changes, then git push origin main; Pages must use main /docs.')

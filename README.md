@@ -126,4 +126,4 @@ The Solver tab’s bundled flop library is stored in `study_files` at `turn-rive
 
 ### Postflop Trainer
 
-The Trainer tab loads GTOSolver compact flop saves with the portable trainer payload, or converted `.trainer.json` files. Deal fixed weighted compatible hands, play exact saved flop decisions, and reconstruct supported conditional turn/river strategies in a dedicated browser worker. See [compact trainer setup, file conversion, and limitations](docs/compact-trainer.md).
+The Trainer tab loads original GTOSolver compact flop saves (GTOC v5–v8) and portable `.trainer.json` files. Copy hosted saves into `public/trainer-library/` and run `UpdateAndDeploy.bat` to index and publish them automatically. Hosted files are public. Deal fixed weighted compatible hands, play exact saved flop decisions, and reconstruct supported conditional turn/river strategies in a dedicated browser worker. See [compact trainer setup, automatic library indexing, and limitations](docs/compact-trainer.md).

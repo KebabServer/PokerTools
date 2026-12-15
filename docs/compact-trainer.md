@@ -26,17 +26,25 @@ Later-street locks are included in the suit-orbit reconstruction but are
 not yet supported by the conditional turn/river worker. Frequency-only
 files cannot provide original flop action EVs.
 
-For a static library on Pages, copy the files into a folder under Vite
-`public/` and create an index.json such as:
-```json
-{"files":[{"name":"BTN vs BB · As8h3d","path":"As8h3d.gtoc"},{"name":"BTN vs BB · Ks7h2c","path":"Ks7h2c.trainer.json"}]}
-```
-Enter e.g. trainer-library/index.json in Hosted library. The files are public
-static assets if committed to a public Pages site; use local files if they
-are private. The manifest fetches the selected file on deal, not the whole
-library. Random chooses uniformly among listed files (not subset weights).
-No Supabase migration or API is required, and the existing sign-in gate
-remains intact.
+## Hosted library: automatic indexing
+
+Copy compact .gtoc saves into `public/trainer-library/` (create the folder if
+necessary). Preserve any situation/preset subfolders. Run UpdateAndDeploy.bat.
+Deployment scans recursively, generates trainer-library/index.json, and
+publishes the saves with the compiled site. No manual index or source commit
+is needed: deployment includes additions, edits and deletions of library
+saves only, while still rejecting unrelated uncommitted changes. Non-save
+sidecars are ignored; original full checkpoints must be stored elsewhere.
+The trainer automatically loads the default hosted index when opened;
+local file selection and custom manifest paths remain available.
+
+Every hosted save is **publicly downloadable**, even though the app requires
+sign-in. Use local selection for private or large libraries. The deployer
+enforces 100 MiB per file, 900 MiB total trainer assets and 10,000 saves as
+safety limits; GitHub Pages may have additional limits including the rest of
+the website. The manifest fetches only the selected save on deal. Random
+selects uniformly, not by subset weights. Removing a source save and deploying
+removes its hosted copy, not its historical Git commits.
 
 ## Behavior
 

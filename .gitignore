@@ -6,3 +6,9 @@ solver/native/build/
 !.env.example
 supabase/.temp/
 supabase/.branches/
+
+# Only compact/portable saves are source assets; index and sidecars are generated/ignored.
+/public/trainer-library/**
+!/public/trainer-library/**/
+!/public/trainer-library/**/*.[gG][tT][oO][cC]
+!/public/trainer-library/**/*.[tT][rR][aA][iI][nN][eE][rR].[jJ][sS][oO][nN]
