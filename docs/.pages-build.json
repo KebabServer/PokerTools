@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "sourceHash": "fdbd1840447bab220061280abe4721cd50fd7e4cbfbfad26abea98c86b557f53",
+  "sourceHash": "9a396c5b4922cf2354f9f316f3c4a47c7ca6b58796bb5620ab365208698199e1",
   "files": [
     {
       "path": ".nojekyll",
@@ -15,64 +15,64 @@
       "sha256": "a865c98019f7fc04b7ecb1a9097e62ddc317fb7db194256daf32a8d8ec094d07"
     },
     {
-      "path": "assets/CompactTrainer-DONMAf1M.js",
-      "sha256": "f7b5d7b50639321922b493b21a0e06b7a079f9841a379b06b50d6ec6c03fe25d"
+      "path": "assets/CompactTrainer-T4bxJOru.js",
+      "sha256": "f3849b9af85cbe7afe67ec040ceaed23e3b5e2dd23af0cbb4f023ef339a2a586"
     },
     {
       "path": "assets/FlopReports-CiX95WQa.css",
       "sha256": "3e7c06cc9f9e59075425c7564ad21900102d5c93a0fb979a254b9402df6a3585"
     },
     {
-      "path": "assets/FlopReports-D1WKAodB.js",
-      "sha256": "ea9a7a02cda5033298f04aa42742a8c182825cc83f56fbcc1034e0dc6cbc8b4a"
+      "path": "assets/FlopReports-Cm8YSBC0.js",
+      "sha256": "d812880d24bd1329d3453ba858e3ff9cdcc93534ed27e7ba9db8a228762dde86"
     },
     {
       "path": "assets/FlopViewer-BtHYVkBm.css",
       "sha256": "ec5dee27210c555d110d9c7be7b49f2d5624dea805c7784a496c0f4a1b100208"
     },
     {
-      "path": "assets/FlopViewer-Dt_4aJ-v.js",
-      "sha256": "c908fc42407bf750eabb6250e1f78db7e33d30047aba536fc47ecc15b2cea73d"
+      "path": "assets/FlopViewer-e4HFGomF.js",
+      "sha256": "04a56bb2a7de8aec7492b5424d31992a1316fbbfcdcf836956b12f82c0424c76"
     },
     {
       "path": "assets/GtoLibrary-CsGa9OcW.css",
       "sha256": "d756d3feaf8c0abae715a916dbc66d11714f501b159ca81694e3fb7fe9ee1660"
     },
     {
-      "path": "assets/GtoLibrary-DOkkqzOY.js",
-      "sha256": "081fd70a92666d6089c550e985ece4e4da508c0002c0e338d87228d1923ec645"
+      "path": "assets/GtoLibrary-ja0P_fEZ.js",
+      "sha256": "7d08f8b1d108bcd6b6dd552cb684d1f607d6ce5f8b08f8aa5a8cc629ba3c8f8d"
     },
     {
-      "path": "assets/Notes-_CMN86GV.js",
-      "sha256": "3508b8c5de8e5eaf29bd9f59c4746426a2ea214125107bfe316bc63b538bdacc"
+      "path": "assets/Notes-Do5zF2Fi.js",
+      "sha256": "68dbb54982267b2ba3f67a6f67620f61cac6e1f43885ea4ceb11b58c01b91b4c"
     },
     {
       "path": "assets/Notes-pWUS_DtZ.css",
       "sha256": "aa1ab66e12cb082528cffcbad6e841511af06aa935ea1ba364fed5b70a8dc16e"
     },
     {
-      "path": "assets/PreflopHandGrid-4NKkE9C-.js",
-      "sha256": "79bea7f6af4d76089ebc4bdb5227cb6f479b2c91a6093cbb8b12dcefaecc95b3"
-    },
-    {
       "path": "assets/PreflopHandGrid-CTvCuK1I.css",
       "sha256": "040f71e8a7d1725c9151841d6242e2852b2e4660f29f033a0619c8ddb2b5f237"
+    },
+    {
+      "path": "assets/PreflopHandGrid-CXQfbOiK.js",
+      "sha256": "b803c91e71618dd88b699b9e75883d0ca29313e1422d2ddd1e395012224dba16"
     },
     {
       "path": "assets/PreflopViewer-C3hmlo_g.css",
       "sha256": "5a2492c98b3c1f343e6cd8d7fab4ffb42800321f492ff97a1b9d1d047bb4d1af"
     },
     {
-      "path": "assets/PreflopViewer-CDj2AryC.js",
-      "sha256": "8ff2b91bf2776fe1a94c130104e4fa077280a82ffa376ac1b11400f928c1f296"
+      "path": "assets/PreflopViewer-lz1efhkU.js",
+      "sha256": "8e10e0643707625cdd0dc87073abd03c1977382d9d23b3b6526195ff96703577"
     },
     {
-      "path": "assets/TurnRiverLab-DDTOfTkj.js",
-      "sha256": "2680a41e83546ec173c1248afcb2baabd5ad694d7114e9cde2c71200a0837ecd"
+      "path": "assets/TurnRiverLab-TXNT46uN.js",
+      "sha256": "c96fa2ff853c72f0de8ce651bd8da9f702638fb59a08c95d32418ebb0276b9e5"
     },
     {
-      "path": "assets/arrow-right-CcPtOBwJ.js",
-      "sha256": "c32deee9fa38af375e909a2456521b1dc0c8eb21eaf02f0e178162c25f526e17"
+      "path": "assets/arrow-right-Wi1qTNg9.js",
+      "sha256": "3422ce8fb42851d1e92489dfc7fef494c712ecd5d03aaf4bc0bbead3d695588f"
     },
     {
       "path": "assets/cards-DF_MHG6d.js",
@@ -91,16 +91,16 @@
       "sha256": "6870f9faff1f740190cd023e94754cfb7671dd161f58d9257b6e3fa04bb7dae1"
     },
     {
-      "path": "assets/gtoFlopFormat-BVnatdL3.js",
-      "sha256": "5924c2b3c949f2de73069221ee22472ccc0d0538a3cfc2cdddda59bb0476e170"
+      "path": "assets/gtoFlopFormat-Ch7zcSAs.js",
+      "sha256": "81fbde12624910dd45182ad6236d44f5485968690a1b587aba47e0bcb92741df"
     },
     {
-      "path": "assets/gtoFlopResolve-4KqdeXGw.js",
-      "sha256": "d3ba0bd7c639e5a0436d062869830f7c679fc893a1a6f1d52271ea2dcf841e9a"
+      "path": "assets/gtoFlopResolve-DWqFZM0y.js",
+      "sha256": "f86a57df85fd4e7799c96f85a37b818175007d0906958098a0300978daa10d5c"
     },
     {
-      "path": "assets/index-5tw7L-Cl.js",
-      "sha256": "b8c73c201fdbbd357f42d7101cdab7b364e00d86555d5f643bcc2661e0c935d7"
+      "path": "assets/index-ByCA0pyP.js",
+      "sha256": "d6c712c2805e676a24910763bdece5c1531fee453cbae51f76a42cf969db746a"
     },
     {
       "path": "assets/index-CzZKLk-3.css",
@@ -111,8 +111,8 @@
       "sha256": "bcb9f6586cd973c2fb2faa4a2d38d4b06660e2fe2806aaa0de1c39306ff0f69a"
     },
     {
-      "path": "assets/x-C41kRsSa.js",
-      "sha256": "d891dbaf891a797013ac9ca2021b047b9c65a77fca37b25fe7ce77428b7978c2"
+      "path": "assets/x-CPR1IlhT.js",
+      "sha256": "b365fee55cab9d873a4d03a5e3f663b8023ab9a6f5e267a7166f04b17e82ba66"
     },
     {
       "path": "favicon.svg",
@@ -120,7 +120,827 @@
     },
     {
       "path": "index.html",
-      "sha256": "91d8334d6299ca2d66ef3b09ea21eaffb38f7b891abb3c83185c9ea64f30f064"
+      "sha256": "f7002e0debbd4f438eabe89add7cec94dfa89ae800fb5806e8b344376ebf1e64"
+    },
+    {
+      "path": "trainer-library/BTN RFI/2d3sAs.gtoc",
+      "sha256": "5b13919793169c5f093c306d6a6e1555ff0fb535b04e657dbb8f0b4a27220e22"
+    },
+    {
+      "path": "trainer-library/BTN RFI/2d4s8s.gtoc",
+      "sha256": "f94cdd40324f69eae6197372f63a2a6283e33b316d6be665daeae14fe88cfd19"
+    },
+    {
+      "path": "trainer-library/BTN RFI/2d4sAs.gtoc",
+      "sha256": "685b182e8b0f58980344f944b931f9bb49bf0766e7686638eac50acd65e84cf0"
+    },
+    {
+      "path": "trainer-library/BTN RFI/2d5s6s.gtoc",
+      "sha256": "f2669b68d39f8ebefb2763fc57dba3291e31d84ec6f351676e6141778a039f6d"
+    },
+    {
+      "path": "trainer-library/BTN RFI/2d5sJs.gtoc",
+      "sha256": "9aebda427662b043b057de3d930363e1e7ea564660883430a50b058caadffd07"
+    },
+    {
+      "path": "trainer-library/BTN RFI/2d7sTs.gtoc",
+      "sha256": "e2d994462d5a17dfed9d97512afc0e5b000f4d745dc84f5dde31dedf54b3e195"
+    },
+    {
+      "path": "trainer-library/BTN RFI/2d8sKs.gtoc",
+      "sha256": "507c9b4e06bd09f90f73ab29ccbbbc398854cd56508caaf0b30c0dfbc3cc1522"
+    },
+    {
+      "path": "trainer-library/BTN RFI/2d8sQs.gtoc",
+      "sha256": "e5e5d1ff024c3ddd8cbc2dc0e199a8d82e3a90c04f1d0fad2cd39ff3c0b5f006"
+    },
+    {
+      "path": "trainer-library/BTN RFI/2dTsAs.gtoc",
+      "sha256": "32837c86003c2f9ca516244dcbd4ae35ca631679a6f395d471a91d9913b5e411"
+    },
+    {
+      "path": "trainer-library/BTN RFI/2dTsQs.gtoc",
+      "sha256": "8b7bf85a60d498be174d56aa32ddb13e016a374286b2113115d0f9c2a6ae3b41"
+    },
+    {
+      "path": "trainer-library/BTN RFI/2s2d6c.gtoc",
+      "sha256": "5e21cf8f7f1992b9d0117b7478cf91bc5d2a25dd908fb474992b20b1a6405214"
+    },
+    {
+      "path": "trainer-library/BTN RFI/2s2dTc.gtoc",
+      "sha256": "7dfb1585b98efee8396add87480d8448534940dcf8031da9b452f6eae076c81c"
+    },
+    {
+      "path": "trainer-library/BTN RFI/2s3d5c.gtoc",
+      "sha256": "94310c740027c3702ee20b61c170bd3a94bac6ce1d17ae31d6595dc7d706db94"
+    },
+    {
+      "path": "trainer-library/BTN RFI/2s3d6c.gtoc",
+      "sha256": "d0e80975e964f2f68f314cb3b5b8c912de5dfd5daa21158ad99765f10d04a376"
+    },
+    {
+      "path": "trainer-library/BTN RFI/2s3d7c.gtoc",
+      "sha256": "a1c372d566f52b65b7657cc5501d710b50cd021a5bb8226f71363ea9b543187f"
+    },
+    {
+      "path": "trainer-library/BTN RFI/2s3d7s.gtoc",
+      "sha256": "a8075aa6837fff3539f4edf258bd12cb57f76f8d56dc66d550b83b257a9131cc"
+    },
+    {
+      "path": "trainer-library/BTN RFI/2s3dKs.gtoc",
+      "sha256": "56044769d2cc988440492822f9e671fe8f6bbb4d3bf16dfb04b7387b432ed716"
+    },
+    {
+      "path": "trainer-library/BTN RFI/2s3dQc.gtoc",
+      "sha256": "c50c403e807e29a01cd200730a843e74c16a0d4cf261ad681c859c16d6dbb685"
+    },
+    {
+      "path": "trainer-library/BTN RFI/2s3s4s.gtoc",
+      "sha256": "104af893e7e5253deefce0aab7ef6f16a4be3cdc5265892680967d87d1576c94"
+    },
+    {
+      "path": "trainer-library/BTN RFI/2s3s9d.gtoc",
+      "sha256": "24638f39a971ab3b7973326a31fe1a5011124ae4e3266bd13ad6f5a81bb3a9f3"
+    },
+    {
+      "path": "trainer-library/BTN RFI/2s4d5c.gtoc",
+      "sha256": "92906fe65a409edef43b4f6db9ec87b0dd87ab73fcec2665b4a91c633a2635f3"
+    },
+    {
+      "path": "trainer-library/BTN RFI/2s4d9c.gtoc",
+      "sha256": "a0d803cbc8e909610d0a811314f31afd1f21702de55e3f7399738c14b83b8df8"
+    },
+    {
+      "path": "trainer-library/BTN RFI/2s4s7d.gtoc",
+      "sha256": "fdf6185944927fef97491822c760ce6a6f14219adbf2101ef8797c39f85c8723"
+    },
+    {
+      "path": "trainer-library/BTN RFI/2s5d6s.gtoc",
+      "sha256": "f95bb59aaa8d8136376160da102f04424ea130d90eafb780dd995e2b3d35eaef"
+    },
+    {
+      "path": "trainer-library/BTN RFI/2s5dJs.gtoc",
+      "sha256": "fbbd17fafda676f2ce92e8db5d137ecdbe635d9a0eaae54fc1b2b23deeb1de6f"
+    },
+    {
+      "path": "trainer-library/BTN RFI/2s5dTc.gtoc",
+      "sha256": "86f9f37230952c00643345eee5dc1b23f0962a7132efd07eb5ee31054d65871f"
+    },
+    {
+      "path": "trainer-library/BTN RFI/2s6dJc.gtoc",
+      "sha256": "ce7ed284fda1b65fe0f2d2f109a4693e4ec14d51198b6739675df1a406be08d5"
+    },
+    {
+      "path": "trainer-library/BTN RFI/2s6s8d.gtoc",
+      "sha256": "f23148356a4b00e83df16489ac95bfe4ef3754b3956ddfbd72c0c935b7b0d21c"
+    },
+    {
+      "path": "trainer-library/BTN RFI/2s6sQd.gtoc",
+      "sha256": "a6ad7a1f45de17947a7d2813312bc9a4cc708365de9fe53efc1e1dacbb42c7c3"
+    },
+    {
+      "path": "trainer-library/BTN RFI/2s7d9s.gtoc",
+      "sha256": "dae37944cb8436dac48ce3a0153947a618b60c0e7315a702a751d3ae6751e0ef"
+    },
+    {
+      "path": "trainer-library/BTN RFI/2s7dAs.gtoc",
+      "sha256": "5181193b7f928d8324622f1e071525ba4947b0eb01b0c6544d1aad8e1411f5b8"
+    },
+    {
+      "path": "trainer-library/BTN RFI/2s7dTc.gtoc",
+      "sha256": "546b0262d44d0cd93dd78617524fabb4f3da70fcac37c6a5a782dbd0b2a7504d"
+    },
+    {
+      "path": "trainer-library/BTN RFI/2s8dAc.gtoc",
+      "sha256": "4fd32033b29fdb311f16900d19f5b4c1d7b6399e8447556247a73adde319f1e8"
+    },
+    {
+      "path": "trainer-library/BTN RFI/2s8dKc.gtoc",
+      "sha256": "b37ce4557d8a97b104156528be5d6b7e0a58fc0caac68e7f5267e52e453b24da"
+    },
+    {
+      "path": "trainer-library/BTN RFI/2s8dTc.gtoc",
+      "sha256": "f030537283510e4b27c4bdf5f7adfbd91e75a75db90411b958018e0dcc241cfe"
+    },
+    {
+      "path": "trainer-library/BTN RFI/2s8sTs.gtoc",
+      "sha256": "43d28bd06439d49c7e010dd60291d70ca61d76c13617f18d8ca3f278c138919d"
+    },
+    {
+      "path": "trainer-library/BTN RFI/2sJdQs.gtoc",
+      "sha256": "3ff80917780ba1a821d42d52e439b7797dbe50657b2ca952d7bf44e97926070f"
+    },
+    {
+      "path": "trainer-library/BTN RFI/2sQsKd.gtoc",
+      "sha256": "6556bf1cd4c9a9949ba6872b439b9dad8dc3ca8bab8062733b6399b87ea92040"
+    },
+    {
+      "path": "trainer-library/BTN RFI/2sTdQc.gtoc",
+      "sha256": "da93558ea5eee40e1869669c858eb5eace45df2adfa45eca22a431fe73e37ee8"
+    },
+    {
+      "path": "trainer-library/BTN RFI/3d4s5s.gtoc",
+      "sha256": "688741d0f0d8512c64f76d61657dc3247babe954d5a50b8ea6a87e82ace53fcb"
+    },
+    {
+      "path": "trainer-library/BTN RFI/3d5s8s.gtoc",
+      "sha256": "84514f61030c5c8d78d798553610a457eba6fac9b4bb89661527ffc25299bcfc"
+    },
+    {
+      "path": "trainer-library/BTN RFI/3d6sAs.gtoc",
+      "sha256": "9d56f93482c55b3b2a241ee04783685e786cf9a61d06f7f554c78619c429f709"
+    },
+    {
+      "path": "trainer-library/BTN RFI/3d8sJs.gtoc",
+      "sha256": "dfd006b90875f1964ae258231cbd312fa03ce9d23fd1147bc197db7bd89dcffb"
+    },
+    {
+      "path": "trainer-library/BTN RFI/3dJsAs.gtoc",
+      "sha256": "8aa1e5e0a4906053e24cd90ccc823b71c8d18563d1d0daf87335321e0101cbab"
+    },
+    {
+      "path": "trainer-library/BTN RFI/3dQsKs.gtoc",
+      "sha256": "b1ea5135e94bebc828cb61e8cfdd806d183136fb1cc1017a835601d83a0cfa73"
+    },
+    {
+      "path": "trainer-library/BTN RFI/3s3d8s.gtoc",
+      "sha256": "341439dd27e8d0be939ca99c1ab26dd1e0b0fdebf8ee1093c284afc8e67fba89"
+    },
+    {
+      "path": "trainer-library/BTN RFI/3s3dJc.gtoc",
+      "sha256": "f9bf35c8cfd8d8b2b9d685dd766a1f05508a2283cd04f5c82efd3680e3a2178a"
+    },
+    {
+      "path": "trainer-library/BTN RFI/3s4dAc.gtoc",
+      "sha256": "3fcda37e2e85e3bafedce5d95c7267c6bb9f5b3da2eb7fa10f9c81a5a6429c52"
+    },
+    {
+      "path": "trainer-library/BTN RFI/3s4dJc.gtoc",
+      "sha256": "9133b169ed7816a951f841cc0d836e85962e521e552f8323f1336f50fde18f1c"
+    },
+    {
+      "path": "trainer-library/BTN RFI/3s4dKs.gtoc",
+      "sha256": "dfdbb087edd1b1e449a027f9192518de5047b9c6614d1f7432131c8bd0363389"
+    },
+    {
+      "path": "trainer-library/BTN RFI/3s4s6s.gtoc",
+      "sha256": "d4c8af7a62daa6b11eaab1d69467ceef07fde474db8a577127bf8ac683af9d54"
+    },
+    {
+      "path": "trainer-library/BTN RFI/3s5dAc.gtoc",
+      "sha256": "3d174628452cb0f17c3ccf5e809a4f73abfe34ed4f3da0751c8f968d79abce35"
+    },
+    {
+      "path": "trainer-library/BTN RFI/3s5sJd.gtoc",
+      "sha256": "1b5a0a550ffa13c00e6d75714255e1122d83a042b010126e8bc042c9630c89d0"
+    },
+    {
+      "path": "trainer-library/BTN RFI/3s6dKc.gtoc",
+      "sha256": "90d8d0cd9e561cb82d6dfd98aa1efeadc04e84688fc605d14cde73a6923ac961"
+    },
+    {
+      "path": "trainer-library/BTN RFI/3s6s9d.gtoc",
+      "sha256": "a1e6a19115c9cad97709227b4c0f41891998cc8b543c06a3e94cfe5189a7f69a"
+    },
+    {
+      "path": "trainer-library/BTN RFI/3s7d8c.gtoc",
+      "sha256": "c4e1ac6669a915a2ea5a69bb1002ab7d7c3ceda8bc87555fbeadb29650c1ca29"
+    },
+    {
+      "path": "trainer-library/BTN RFI/3s7d8s.gtoc",
+      "sha256": "35560ed19b729bc2e15171921e31c986ceb57d136ab0abd2c61c8b91c706350d"
+    },
+    {
+      "path": "trainer-library/BTN RFI/3s7dAc.gtoc",
+      "sha256": "c8b33e8c380742107c922b21218f0c5f5b6d013f31952dbc85f9d176bf59aa3a"
+    },
+    {
+      "path": "trainer-library/BTN RFI/3s7dQc.gtoc",
+      "sha256": "0f23a476844ced312c701889eefc4e6c260cfeeab487bd321779dce0dae27397"
+    },
+    {
+      "path": "trainer-library/BTN RFI/3s7sAd.gtoc",
+      "sha256": "c52df6985350885f9da66108e1ff900f4cab9052443791a992621add534e3918"
+    },
+    {
+      "path": "trainer-library/BTN RFI/3s7sJs.gtoc",
+      "sha256": "a6faa284bdc47eb5816fead5b49a282d7f5f104459dad2453a74492012e6ba7c"
+    },
+    {
+      "path": "trainer-library/BTN RFI/3s8d9c.gtoc",
+      "sha256": "0dc337350edd6a66922af8f5353b7d38793734f360efb6511b0b7407baf0b8a7"
+    },
+    {
+      "path": "trainer-library/BTN RFI/3s9dTc.gtoc",
+      "sha256": "aa7a1a685d2d10c267f7d1b0471a212c58488d68a2b2ff67461c50ff0067d765"
+    },
+    {
+      "path": "trainer-library/BTN RFI/3s9sQs.gtoc",
+      "sha256": "cd774ba0abbd0248b4d6ac95e573b6e10d5795af954ca50a365733de09ff353d"
+    },
+    {
+      "path": "trainer-library/BTN RFI/3sQsAs.gtoc",
+      "sha256": "7adf7d559930ad52b3821b8bb163b62bcc5cbc32a1dadb240716f8f5607c0327"
+    },
+    {
+      "path": "trainer-library/BTN RFI/3sTdAc.gtoc",
+      "sha256": "c8e5bdefe684e7855ab392921a3acb10ed1a787bc3f90cf7d8edc669b6fb597f"
+    },
+    {
+      "path": "trainer-library/BTN RFI/3sTsKd.gtoc",
+      "sha256": "c58d1df1b202ea4102087762b05ff94bb8719e5917da008e9f37b44926e28484"
+    },
+    {
+      "path": "trainer-library/BTN RFI/4d5sAs.gtoc",
+      "sha256": "fca9f747a71f7abbf1a85b5248ce94409c9e6f252bf2b224e7b1162f9651f847"
+    },
+    {
+      "path": "trainer-library/BTN RFI/4d5sTs.gtoc",
+      "sha256": "df78e536d0c6a80aff8c06f97f82fe3e5b383b064bde003db98be709a0bd37bb"
+    },
+    {
+      "path": "trainer-library/BTN RFI/4d6s8s.gtoc",
+      "sha256": "cff66793546720ce9a267981b2c3d4b47b51d9d3dd337ce1003b7921412fc3b7"
+    },
+    {
+      "path": "trainer-library/BTN RFI/4d7sQs.gtoc",
+      "sha256": "18f257cfccaeccbfb0a9556a1b654e286c23ec0e8d0fb6c5164ae7ecfbbdf97f"
+    },
+    {
+      "path": "trainer-library/BTN RFI/4d8s9s.gtoc",
+      "sha256": "5d687944a67df7d4b97a7f5006216d59dabb678ff2e99475596741eb627a1029"
+    },
+    {
+      "path": "trainer-library/BTN RFI/4d9sJs.gtoc",
+      "sha256": "badcf5f9db3d3403451a2182584ece3719da9040b998d39d4816f9f8b8b19811"
+    },
+    {
+      "path": "trainer-library/BTN RFI/4s4d3c.gtoc",
+      "sha256": "0602271e59765d14c53023463ee3cfdf162daedf2430acb488808817950716b3"
+    },
+    {
+      "path": "trainer-library/BTN RFI/4s4dKc.gtoc",
+      "sha256": "a2220d11dc7ec4a7cf6b7722ee440d222a77c990b2c33507cbe9351c480d63ec"
+    },
+    {
+      "path": "trainer-library/BTN RFI/4s5dKc.gtoc",
+      "sha256": "c2fa8f7917bac5650de34b0fc479ecacde0654f3ef474adbc80dce95efc84e97"
+    },
+    {
+      "path": "trainer-library/BTN RFI/4s5dKs.gtoc",
+      "sha256": "2d2f4a1ee6947c14d74583923ab27f555f5330e23227c6fb0c259776aaa53b5f"
+    },
+    {
+      "path": "trainer-library/BTN RFI/4s5sKd.gtoc",
+      "sha256": "0b3ff275967ecd77f342bcbd7056b6fb2ad30e57e2a47d912a27d1a0ef97730e"
+    },
+    {
+      "path": "trainer-library/BTN RFI/4s6d7s.gtoc",
+      "sha256": "f60589c10c7637eea5b726fc138c5f931187105240f17e2ef81881b57ba19343"
+    },
+    {
+      "path": "trainer-library/BTN RFI/4s6d9c.gtoc",
+      "sha256": "98a6af2b3e735910d1604a72cb1ff5124fd7477cde9dac7900dc853629427151"
+    },
+    {
+      "path": "trainer-library/BTN RFI/4s6dAc.gtoc",
+      "sha256": "52ff6cddddb596702b0910a4fee725bbadbc862c5a3cd7ff43b7ec63793920da"
+    },
+    {
+      "path": "trainer-library/BTN RFI/4s6dKc.gtoc",
+      "sha256": "7e33d0d24aa3d021d5473ffe8c87ffa1ac4cd0dd14c0d851422a4293242cb503"
+    },
+    {
+      "path": "trainer-library/BTN RFI/4s6dQc.gtoc",
+      "sha256": "2afab45d6372fd41640c64a78a6a733aefed6ddbee1e340a8227d3c365d60f85"
+    },
+    {
+      "path": "trainer-library/BTN RFI/4s6sJs.gtoc",
+      "sha256": "110e269a63ac63ac85c523747c7a76ff977a8455a4d0b07a1dfaf2047a92a8bf"
+    },
+    {
+      "path": "trainer-library/BTN RFI/4s7d8c.gtoc",
+      "sha256": "4d2782c8d82fe2f8754a0f25230aa3bb602188eeb04b4c52870275e90124ec65"
+    },
+    {
+      "path": "trainer-library/BTN RFI/4s7sTd.gtoc",
+      "sha256": "9c71178c8e5daa5d9e12038e5022d778d2ca27e5670c6c3f6e09223337ab0900"
+    },
+    {
+      "path": "trainer-library/BTN RFI/4s8dJc.gtoc",
+      "sha256": "28e2f60231129302b4d7964fe57e8b4e9b589986e8e2ebd9d291ed46c92ee7e1"
+    },
+    {
+      "path": "trainer-library/BTN RFI/4s8dQc.gtoc",
+      "sha256": "ffa9b8c7914eed06070c0445c916c4cc3f13d5512642766ae976ffc18dd9472a"
+    },
+    {
+      "path": "trainer-library/BTN RFI/4s9dQc.gtoc",
+      "sha256": "811895795d2d7df06b6b1b745d4c6bdb06121a2b32c77f4abdd9161b07a76dc7"
+    },
+    {
+      "path": "trainer-library/BTN RFI/4s9sJs.gtoc",
+      "sha256": "2240b178df34aedca9fe8799bdeae9dd5f5b9455cc6db9763a73447b88468151"
+    },
+    {
+      "path": "trainer-library/BTN RFI/4sJdQc.gtoc",
+      "sha256": "26210f967a5bbcb043740768be8a392154d093a2cb0397bbaab201df065fb3c5"
+    },
+    {
+      "path": "trainer-library/BTN RFI/4sTdJc.gtoc",
+      "sha256": "0d207d818df886ba58d50cae3b69ec25d5018248b5161a3173d21cc6d3ee84e7"
+    },
+    {
+      "path": "trainer-library/BTN RFI/4sTsAd.gtoc",
+      "sha256": "2145a4ef9655322c7ff29d879e5b6dbddb3ccd3c638c91216e56daa69d9a3b28"
+    },
+    {
+      "path": "trainer-library/BTN RFI/5d6s7s.gtoc",
+      "sha256": "880988e4594fbd8852c689f1e4fe95d40d714355e82c7513d2e59c6d1534ea6d"
+    },
+    {
+      "path": "trainer-library/BTN RFI/5d6s8s.gtoc",
+      "sha256": "1ee957321b239f4d0c929dc1674ad4420237581ee3aaa3e93ff5e81835689f2f"
+    },
+    {
+      "path": "trainer-library/BTN RFI/5d7s8s.gtoc",
+      "sha256": "5bc55b20c17e2de05b44f058adf0f630f7fccba9bc9e2dc4d4bf7a3c9301dea0"
+    },
+    {
+      "path": "trainer-library/BTN RFI/5d7s9s.gtoc",
+      "sha256": "605b042755958084a29f0a98a4bea60d3d19e401f6dc3e241bad727d5c39b5bb"
+    },
+    {
+      "path": "trainer-library/BTN RFI/5dJsQs.gtoc",
+      "sha256": "b9cfcf88f29b516e16544825219b89532919ddef407ab5db5b8e1b97ab5349eb"
+    },
+    {
+      "path": "trainer-library/BTN RFI/5s5d7c.gtoc",
+      "sha256": "36dfc3662e6b9eae1926096d53e1362d6d35ec8bb56250014938aa199228e922"
+    },
+    {
+      "path": "trainer-library/BTN RFI/5s6d8s.gtoc",
+      "sha256": "44dc9f221d1744b2a6a8e670b759cbe770cb1d343fecd2d616e1bc4aef9b5304"
+    },
+    {
+      "path": "trainer-library/BTN RFI/5s6dAc.gtoc",
+      "sha256": "938bbafc6fbd31cf2ddff0b78a48abc9fa48a7673cd772c60f39a853bd1abdb5"
+    },
+    {
+      "path": "trainer-library/BTN RFI/5s6dJc.gtoc",
+      "sha256": "87e1aac98e1796217779e774ab0765ad2442e9c9f6db28d6260c287eca85e067"
+    },
+    {
+      "path": "trainer-library/BTN RFI/5s6sKs.gtoc",
+      "sha256": "d24f05d8cc8786ae7599288c5196f60225770efb78d9d4c69761a2940afb9e59"
+    },
+    {
+      "path": "trainer-library/BTN RFI/5s7d9s.gtoc",
+      "sha256": "186cfeb61f57b4f3df4c2bebb0e52562cca9f1b7d98f46d17d3fd4bf0c4a5ace"
+    },
+    {
+      "path": "trainer-library/BTN RFI/5s7sAs.gtoc",
+      "sha256": "1ea1295fb5e71e50c8def95e7d60a8312d1cdfa92c31406099fb2687c2cbb8ce"
+    },
+    {
+      "path": "trainer-library/BTN RFI/5s7sQd.gtoc",
+      "sha256": "bb3f01b83a8fcc2c39606e1e6511124e329ad087b5dba89f97e7ef3d99772dc7"
+    },
+    {
+      "path": "trainer-library/BTN RFI/5s8d9c.gtoc",
+      "sha256": "d94477d77ed6b1625dc1ebb330a5bc82a697faca314fcd9f77ff39822fab034b"
+    },
+    {
+      "path": "trainer-library/BTN RFI/5s8sAs.gtoc",
+      "sha256": "de869e147a1d7ac76e01cbc2fd6c045fc5859165a6742b23168b4a4a9f6c8941"
+    },
+    {
+      "path": "trainer-library/BTN RFI/5s9dKc.gtoc",
+      "sha256": "51ffa8eb4846cdbf6a50d0229c746b968e9298efe2ac95cb4e050ae492278bd9"
+    },
+    {
+      "path": "trainer-library/BTN RFI/5s9dQs.gtoc",
+      "sha256": "8ec55a0181fd33a850d2bd08c35cd4e1aca99984dbf5b4347a1f49d8f0a7bcb4"
+    },
+    {
+      "path": "trainer-library/BTN RFI/5s9sQd.gtoc",
+      "sha256": "da6ff8c4a55f7b6979b2412243fec106cd450c2e177946b288296294936e17b3"
+    },
+    {
+      "path": "trainer-library/BTN RFI/5s9sTd.gtoc",
+      "sha256": "a119d9960b28a680a6b97ae54977b1f0f7a08920ba2f5adf682521dd173777fc"
+    },
+    {
+      "path": "trainer-library/BTN RFI/5sJsAd.gtoc",
+      "sha256": "2904f8439ecf8bec80e4cb4fe0efde3b2b31bc8fa04d5a40edf58f0f933dd3d1"
+    },
+    {
+      "path": "trainer-library/BTN RFI/5sTdAc.gtoc",
+      "sha256": "6203f99e99e7d0fc3d46630747ec8d06bea6ab420b1d2d833be93f91bc2b948c"
+    },
+    {
+      "path": "trainer-library/BTN RFI/5sTdKs.gtoc",
+      "sha256": "4fac9781da0cef9390ab6b5ce585305ea7e41e637963a97ff769c9c08957111e"
+    },
+    {
+      "path": "trainer-library/BTN RFI/5sTdQc.gtoc",
+      "sha256": "f07b8a57a86268269db0e4598ba1b3b9c6c801c00f6787c8ca38a98eb6391b4a"
+    },
+    {
+      "path": "trainer-library/BTN RFI/5sTsQd.gtoc",
+      "sha256": "b224be81e14cf787da7665f89d08048cd78fa5c9a7c4bfbe8321993f05c90a4f"
+    },
+    {
+      "path": "trainer-library/BTN RFI/6dTsAs.gtoc",
+      "sha256": "4eb4a46c456eeff5c0ef5dad6de35f1bedb14a5df2b3c9c89f20da7783802c0c"
+    },
+    {
+      "path": "trainer-library/BTN RFI/6s6d8s.gtoc",
+      "sha256": "42c5c4b17f9531da6588af43116f13f6d5f1a9e02c1feb7d0d6654fd11a9f7c8"
+    },
+    {
+      "path": "trainer-library/BTN RFI/6s6d9c.gtoc",
+      "sha256": "29415a0e35ac3b20e899b1b075546e31e4452f550ea378f6f14a8a7ba837786a"
+    },
+    {
+      "path": "trainer-library/BTN RFI/6s6d9s.gtoc",
+      "sha256": "502c48ce4c6759c58019da11d3f80cda99383e0419cd4b2c13405e21f29eacaa"
+    },
+    {
+      "path": "trainer-library/BTN RFI/6s6dJs.gtoc",
+      "sha256": "585e8a153b596b6471c4be3a381bfaaeef5c682a49a8b694731fc943403a980b"
+    },
+    {
+      "path": "trainer-library/BTN RFI/6s7dAc.gtoc",
+      "sha256": "7ec3dfb66cdf5a59803a3edc584588b1e9fd097b25e09f4a1ae181dc1efb754b"
+    },
+    {
+      "path": "trainer-library/BTN RFI/6s7dTc.gtoc",
+      "sha256": "3ab49e9a95f67f93fd2a9525d579823009e3a49a0e8d109cea1d83ae1e453191"
+    },
+    {
+      "path": "trainer-library/BTN RFI/6s7sKd.gtoc",
+      "sha256": "d4b4481b8880db601d7dfc7aedfc8410dcc08b83ee1d8b6c0802dccb51d23412"
+    },
+    {
+      "path": "trainer-library/BTN RFI/6s8d9c.gtoc",
+      "sha256": "5c594adb3ccdf7109757d20d63cc4ccb0160d786b647b1c983d7fe99e8c4a3d1"
+    },
+    {
+      "path": "trainer-library/BTN RFI/6s8dQs.gtoc",
+      "sha256": "41f3f3eb72bec6572385f14393ef70a3cf5aac899dc3b2771da8bc269d74fd55"
+    },
+    {
+      "path": "trainer-library/BTN RFI/6s8dTs.gtoc",
+      "sha256": "7a4726a9a2eea4d9ce495034e24c8f6ca947202763134482d04ab2385b29dd7e"
+    },
+    {
+      "path": "trainer-library/BTN RFI/6s9dTs.gtoc",
+      "sha256": "b0c3a6eb11042006c94ceae7564e7b7091c5d813ac1bfed7e1408602dcd1cc64"
+    },
+    {
+      "path": "trainer-library/BTN RFI/6s9sAs.gtoc",
+      "sha256": "86123a9895b313a596e8de3d49e12376ea1969f02fe1391e657abc979d5b7f97"
+    },
+    {
+      "path": "trainer-library/BTN RFI/6sJdKs.gtoc",
+      "sha256": "eab593890b0e2b4e0088804f3f12b68c1da9ab3bfe9b8f71c471144a46c36719"
+    },
+    {
+      "path": "trainer-library/BTN RFI/6sQdAc.gtoc",
+      "sha256": "b159a5aecb3408ff2aec6242ad08cccd000bcb5eadce154f500bd97f2ad3b1cc"
+    },
+    {
+      "path": "trainer-library/BTN RFI/6sQsKs.gtoc",
+      "sha256": "61107b7bb3aff1728e77b0622c1c361b3555c696ace34e1d87b41940998c2820"
+    },
+    {
+      "path": "trainer-library/BTN RFI/6sTdJc.gtoc",
+      "sha256": "2d991ab0c54ec9592c780e8acd21ce5c6d2e198bae5b4207ace83b3b7f9c7256"
+    },
+    {
+      "path": "trainer-library/BTN RFI/7dKsAs.gtoc",
+      "sha256": "ab46385b968297cb3fef3447a56f9818cdc507580b05e32991ad25494ffbd1e0"
+    },
+    {
+      "path": "trainer-library/BTN RFI/7dQsKs.gtoc",
+      "sha256": "337305315807a2b566fd93d0d9697a00dfa68a6f01799ac06bff3fa68ebee96f"
+    },
+    {
+      "path": "trainer-library/BTN RFI/7s7dQc.gtoc",
+      "sha256": "3a0fda80e0510ef03cd5de335c165eee23cc9da07215a573cf8ef4150b49e28f"
+    },
+    {
+      "path": "trainer-library/BTN RFI/7s7dTs.gtoc",
+      "sha256": "9a2d2184e3abc3875ae69123cd8540f3e08a3b319526f7220b1d7f1de4485b97"
+    },
+    {
+      "path": "trainer-library/BTN RFI/7s8dJc.gtoc",
+      "sha256": "a6c25b0f60cd487936929057ce7cd262d85badc733f1f5dacfc2730c4e0917eb"
+    },
+    {
+      "path": "trainer-library/BTN RFI/7s8sTd.gtoc",
+      "sha256": "b99b8b70fa3210f7bdc6937c9713d10717a89f31358f0a761b7091271e67f722"
+    },
+    {
+      "path": "trainer-library/BTN RFI/7s9dJc.gtoc",
+      "sha256": "5caf176f0ed2014d5e15d54b290bacf29cedbf12bdf51636df4113ac9b4c7a4a"
+    },
+    {
+      "path": "trainer-library/BTN RFI/7s9sKs.gtoc",
+      "sha256": "ecd15cbefc173cd53702ffdea78ee8025b4d9705ecd4650dd92e7effa3627bb3"
+    },
+    {
+      "path": "trainer-library/BTN RFI/7sQdAs.gtoc",
+      "sha256": "f3392629050fa05065d41c01c0d3b324577fda698f2cefee39c12d73972c9311"
+    },
+    {
+      "path": "trainer-library/BTN RFI/7sQsAd.gtoc",
+      "sha256": "b25216249d73f5e16620f79ea19da4eb21749bc57f7c48e1c0c3f800fad91422"
+    },
+    {
+      "path": "trainer-library/BTN RFI/7sQsKd.gtoc",
+      "sha256": "07c77c116ab7f8bc9e3b93a1d0d861f706659eb177de18c06bd975a9db062ca2"
+    },
+    {
+      "path": "trainer-library/BTN RFI/7sTdAc.gtoc",
+      "sha256": "0c393a32622e92687e12b465970bec6c7dff040e6f0214db3ea17233b209da93"
+    },
+    {
+      "path": "trainer-library/BTN RFI/8dKsAs.gtoc",
+      "sha256": "bd3d9037206b36bab24b3d262cb2509edc9e9ac3e72e0772dd6b6cf66d5d9547"
+    },
+    {
+      "path": "trainer-library/BTN RFI/8s8d3s.gtoc",
+      "sha256": "7e0ad6af9c7e63df87a74de10b7a071437a5599aacb8588f572572692dab6774"
+    },
+    {
+      "path": "trainer-library/BTN RFI/8s8dTc.gtoc",
+      "sha256": "ecd68a48043796ef46bca3b5c7d914e95951b3b4d31c633ff9557d7f1ffedc79"
+    },
+    {
+      "path": "trainer-library/BTN RFI/8s9dTs.gtoc",
+      "sha256": "ac55adebf7da3805140b8655221242cb53f86ae420da1675eb71e45bda218694"
+    },
+    {
+      "path": "trainer-library/BTN RFI/8s9sAd.gtoc",
+      "sha256": "7e086f5b3f306611a93043db447b2428ad6df9b919ae18266758607b69a7bc17"
+    },
+    {
+      "path": "trainer-library/BTN RFI/8sJdKc.gtoc",
+      "sha256": "ee1c206fb6ab8cae3e85e9c2300a33129cd4f164120c6aa3c9e2640f199f6c6b"
+    },
+    {
+      "path": "trainer-library/BTN RFI/8sKsAd.gtoc",
+      "sha256": "d079dd1c437c716c0d5e6112ba0d7d0a9b069d46733cc9ec5aa69ed9ef58f6f3"
+    },
+    {
+      "path": "trainer-library/BTN RFI/8sTdJs.gtoc",
+      "sha256": "607ea7891897f01a69402cecece9992382e1002d80acc3f79ea25086b4e1d6fe"
+    },
+    {
+      "path": "trainer-library/BTN RFI/9dTsJs.gtoc",
+      "sha256": "b3937b0e0581fc0456c08e82c3f6bd4b97f166c2a1acdbd1c275894cdeba3714"
+    },
+    {
+      "path": "trainer-library/BTN RFI/9s9d3c.gtoc",
+      "sha256": "6f0b5bb6b7633c635b9dec025c7c132a0e178b522e8a412bb5a51d0b453a042b"
+    },
+    {
+      "path": "trainer-library/BTN RFI/9s9d3s.gtoc",
+      "sha256": "a7e30280f040d8487bf067b98cf5e3591fb634b40b2dd9a38c14958890b7f7de"
+    },
+    {
+      "path": "trainer-library/BTN RFI/9s9dAc.gtoc",
+      "sha256": "55b64e609b1e9be1e1a0fff716c69a65a08c06eeb6c57a121edde9a04e863c4d"
+    },
+    {
+      "path": "trainer-library/BTN RFI/9sJdQc.gtoc",
+      "sha256": "bed9f9a7b6b352323bc7ce628dbf37a32452c3bc88db273616aa6be9d5232fba"
+    },
+    {
+      "path": "trainer-library/BTN RFI/9sKdAs.gtoc",
+      "sha256": "ae24b3602c7607ed16794a4ff415d545fa9dde0c1e1a98a636d22fbbce47884a"
+    },
+    {
+      "path": "trainer-library/BTN RFI/9sQsAd.gtoc",
+      "sha256": "f10fc1c7386a7c34695dff6ec33ad36c81d79cf4e28510a9440bc81f9ccde6c0"
+    },
+    {
+      "path": "trainer-library/BTN RFI/9sQsKd.gtoc",
+      "sha256": "886ec6df61be81f69387bfe5c8ed3cdcac462c8d6e4c9b177d9bca9b2062b054"
+    },
+    {
+      "path": "trainer-library/BTN RFI/9sTsAd.gtoc",
+      "sha256": "2e50e649330c78affd65021f2df3a21ed3bb4c8c2d125377bc71db3078ad63c2"
+    },
+    {
+      "path": "trainer-library/BTN RFI/AsAd5c.gtoc",
+      "sha256": "594c29df0ef843373c867192602eb1d5e790b1598219f7ad7196989e685172af"
+    },
+    {
+      "path": "trainer-library/BTN RFI/AsAdAc.gtoc",
+      "sha256": "f2f906860056857f88574d9e621b91c5d6a394555ec6cfa059f198d8925fbfe1"
+    },
+    {
+      "path": "trainer-library/BTN RFI/AsAdJs.gtoc",
+      "sha256": "750fcfc41229788bc53005bcba2254831c8610e6d2dcf741fc8976ed0c5045c9"
+    },
+    {
+      "path": "trainer-library/BTN RFI/JdQsAs.gtoc",
+      "sha256": "4112c811f6fa0b095ed50892a9e6e3571c0dc8d99910133797ef3f77627fd53e"
+    },
+    {
+      "path": "trainer-library/BTN RFI/JsJd4c.gtoc",
+      "sha256": "da93a3b96101f80fa994f21ef353d5523180e7e2e30b4f9fc89e9ea93b5f4820"
+    },
+    {
+      "path": "trainer-library/BTN RFI/JsJd5c.gtoc",
+      "sha256": "fefb89fa0a8a84e4ffec5cf0543dd80195ba05d770c1da014eca61e83e7c4d0d"
+    },
+    {
+      "path": "trainer-library/BTN RFI/JsJd7c.gtoc",
+      "sha256": "ad6fcf5bb36cf2ea17f0ef4b4d8fe547dd96a371ac754ead8e72c9574d73e343"
+    },
+    {
+      "path": "trainer-library/BTN RFI/JsKsAd.gtoc",
+      "sha256": "ad76003834a34f0689d9bf1ea44b98bcf8278f12150e88aeffb005bb14abcefe"
+    },
+    {
+      "path": "trainer-library/BTN RFI/JsQdKc.gtoc",
+      "sha256": "8a19ad422e40bf2dbcaa19d96dee93bd0293141a422993f728abc4282f0e30d8"
+    },
+    {
+      "path": "trainer-library/BTN RFI/KsKd4s.gtoc",
+      "sha256": "88bb4652dcaf8bfaf03adc8494ae66289e3dc2898d7fc74d9ea3fb2798788e16"
+    },
+    {
+      "path": "trainer-library/BTN RFI/KsKd6c.gtoc",
+      "sha256": "d36d80bd18a1cb7346e85abac19e78680f481cd5cfb691af39b09612746174fb"
+    },
+    {
+      "path": "trainer-library/BTN RFI/KsKd9c.gtoc",
+      "sha256": "9247db932a41529995f95887c124c7c393aebcb5c17e087c9e8c727246183ebd"
+    },
+    {
+      "path": "trainer-library/BTN RFI/KsKdAs.gtoc",
+      "sha256": "c77aa817943f9dc81ab79d8be48ce0bdf78590e5fee65ab654d9002797b4cb57"
+    },
+    {
+      "path": "trainer-library/BTN RFI/KsKdTc.gtoc",
+      "sha256": "ed998ff8848c9d1af27cefe4bb1ce3ceeb9f4b6d437816e56cfd65c713b71b56"
+    },
+    {
+      "path": "trainer-library/BTN RFI/QsKdAs.gtoc",
+      "sha256": "2de96059a22d2ba0e45d51e72732611bd5851c1638f3f4ad249431d649f4ca2f"
+    },
+    {
+      "path": "trainer-library/BTN RFI/QsQd3c.gtoc",
+      "sha256": "a6869b6bb520d0c0f316dc0c21556725d551d34d9b3a5f2c9e59c1d42101d73c"
+    },
+    {
+      "path": "trainer-library/BTN RFI/QsQd8s.gtoc",
+      "sha256": "9bf7cf4829d8e94aeca2e512ca198d0e9bc51c3c7bc3987cab9f446577beb29c"
+    },
+    {
+      "path": "trainer-library/BTN RFI/TdJsQs.gtoc",
+      "sha256": "6e8500d644fc78d66740118ea4a2ceac8482eb26d704a81c86733fe1caa942f5"
+    },
+    {
+      "path": "trainer-library/BTN RFI/TsJsKs.gtoc",
+      "sha256": "063b8c9d012768d6a00fe6fda25ae51a2845e325cdbf879fff3f6a4b96a72616"
+    },
+    {
+      "path": "trainer-library/BTN RFI/TsTd5c.gtoc",
+      "sha256": "ba2d586ca44f4403fe3960384fa801df9d1949ff506969663ef668ee79db2bf4"
+    },
+    {
+      "path": "trainer-library/BTN RFI/TsTdTc.gtoc",
+      "sha256": "cbfdab72241d4d2fbcd346e538f860e4fa58ad7a85b3c4809d1908d441a78fd8"
+    },
+    {
+      "path": "trainer-library/SB RFI/2s2d6c.gtoc",
+      "sha256": "5a17f0fdd3c0c707acc1b4c5c17bf0cd89a0dfc3645e4567989d92ae2b636c9d"
+    },
+    {
+      "path": "trainer-library/SB RFI/2s2dTc.gtoc",
+      "sha256": "bd6019823fed019813b11d2664d8e62fbba97b6d8b15997b2f531ba0afd8dde7"
+    },
+    {
+      "path": "trainer-library/SB RFI/3s3d8s.gtoc",
+      "sha256": "a59fe80a74d3e283baf7c49fdec7ef51a94576c897d84d4ad4db2490ea2d4ac4"
+    },
+    {
+      "path": "trainer-library/SB RFI/3s3dJc.gtoc",
+      "sha256": "e7de135d11779420d3e443c9b8e35aa81f0f00fcdaa2003e61041e5f11616f57"
+    },
+    {
+      "path": "trainer-library/SB RFI/4s4d3c.gtoc",
+      "sha256": "4fdd9c65d306259e66ca797ab06d38b3ea46a493d6d6bd167a6b7c0e603ce382"
+    },
+    {
+      "path": "trainer-library/SB RFI/4s4dKc.gtoc",
+      "sha256": "ea41d4472cf00b8576b8f52047809a12e903023246f57b2039fb83fe0d80e1fb"
+    },
+    {
+      "path": "trainer-library/SB RFI/5s5d7c.gtoc",
+      "sha256": "c1d4f46cc86005a9f03253599aade04aa0bf34b80eadcfbdae405558e89edaae"
+    },
+    {
+      "path": "trainer-library/SB RFI/6s6d8s.gtoc",
+      "sha256": "221d8b5266600e1be72ed4053dafe8169362fd084112c8acead2e7c79dd343e7"
+    },
+    {
+      "path": "trainer-library/SB RFI/6s6d9c.gtoc",
+      "sha256": "57daa1030dc303851f7d5db1f8f47cfff2ea597c61ff346bb376eced9d0cf03f"
+    },
+    {
+      "path": "trainer-library/SB RFI/6s6d9s.gtoc",
+      "sha256": "19cacf903d2661a63c596e1d21d20ad07fec836151a02cb469602424d7c08433"
+    },
+    {
+      "path": "trainer-library/SB RFI/6s6dJs.gtoc",
+      "sha256": "53b500b8726b7ed4fed5cd412fd79527d1c5acdfb8eae78394cbb44df299b0c9"
+    },
+    {
+      "path": "trainer-library/SB RFI/7s7dQc.gtoc",
+      "sha256": "dbe0c65800f9b24185fe54d7860d65cf9eff193e592dbf703286edc13462c533"
+    },
+    {
+      "path": "trainer-library/SB RFI/7s7dTs.gtoc",
+      "sha256": "fc0c4e64aed93880cc22398d1161e17892e4785e9129e80b9500ffd71f2b5f8d"
+    },
+    {
+      "path": "trainer-library/SB RFI/8s8d3s.gtoc",
+      "sha256": "89609c61c06ab43b29f93070809e0b4e97f8deb4671d848f7df7cb1b2e1f8a87"
+    },
+    {
+      "path": "trainer-library/SB RFI/8s8dTc.gtoc",
+      "sha256": "c72f7d329bc393c6a91ace9d9aa038c874d4b9802bb2ae8100d4c6a7c37996e7"
+    },
+    {
+      "path": "trainer-library/SB RFI/9s9d3c.gtoc",
+      "sha256": "31041fe2e5e4540c271ebb2614956527f6e82b79ded2323d4af43d56c2d0524b"
+    },
+    {
+      "path": "trainer-library/SB RFI/9s9d3s.gtoc",
+      "sha256": "2abf66aacce0332e9d3ccbcaa064b0ddbfc214515662c1368b91d6a28ab612d9"
+    },
+    {
+      "path": "trainer-library/SB RFI/9s9dAc.gtoc",
+      "sha256": "3618a6bba35618797fc73894feee2024283693eda56a32f52205654afad7fac6"
+    },
+    {
+      "path": "trainer-library/SB RFI/AsAdAc.gtoc",
+      "sha256": "e890f334e170bbb281b4a63e5798686bc4ba6110314b19928ab22b6c924d9224"
+    },
+    {
+      "path": "trainer-library/SB RFI/TsTdTc.gtoc",
+      "sha256": "ba92f5a30a9cfff67a0d2352a0e4dfe468e2852a69e1a3a994a12671a39ec55d"
+    },
+    {
+      "path": "trainer-library/index.json",
+      "sha256": "d0063dd3277ebb951eabd5178b3692dfefa65eddd003ee664c897b2a335ae1b3"
     },
     {
       "path": "turn-river-lab/algorithm-leaderboard.html",

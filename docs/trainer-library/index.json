@@ -1,0 +1,820 @@
+{
+  "files": [
+    {
+      "name": "BTN RFI · 2d3sAs",
+      "path": "BTN%20RFI/2d3sAs.gtoc"
+    },
+    {
+      "name": "BTN RFI · 2d4s8s",
+      "path": "BTN%20RFI/2d4s8s.gtoc"
+    },
+    {
+      "name": "BTN RFI · 2d4sAs",
+      "path": "BTN%20RFI/2d4sAs.gtoc"
+    },
+    {
+      "name": "BTN RFI · 2d5s6s",
+      "path": "BTN%20RFI/2d5s6s.gtoc"
+    },
+    {
+      "name": "BTN RFI · 2d5sJs",
+      "path": "BTN%20RFI/2d5sJs.gtoc"
+    },
+    {
+      "name": "BTN RFI · 2d7sTs",
+      "path": "BTN%20RFI/2d7sTs.gtoc"
+    },
+    {
+      "name": "BTN RFI · 2d8sKs",
+      "path": "BTN%20RFI/2d8sKs.gtoc"
+    },
+    {
+      "name": "BTN RFI · 2d8sQs",
+      "path": "BTN%20RFI/2d8sQs.gtoc"
+    },
+    {
+      "name": "BTN RFI · 2dTsAs",
+      "path": "BTN%20RFI/2dTsAs.gtoc"
+    },
+    {
+      "name": "BTN RFI · 2dTsQs",
+      "path": "BTN%20RFI/2dTsQs.gtoc"
+    },
+    {
+      "name": "BTN RFI · 2s2d6c",
+      "path": "BTN%20RFI/2s2d6c.gtoc"
+    },
+    {
+      "name": "BTN RFI · 2s2dTc",
+      "path": "BTN%20RFI/2s2dTc.gtoc"
+    },
+    {
+      "name": "BTN RFI · 2s3d5c",
+      "path": "BTN%20RFI/2s3d5c.gtoc"
+    },
+    {
+      "name": "BTN RFI · 2s3d6c",
+      "path": "BTN%20RFI/2s3d6c.gtoc"
+    },
+    {
+      "name": "BTN RFI · 2s3d7c",
+      "path": "BTN%20RFI/2s3d7c.gtoc"
+    },
+    {
+      "name": "BTN RFI · 2s3d7s",
+      "path": "BTN%20RFI/2s3d7s.gtoc"
+    },
+    {
+      "name": "BTN RFI · 2s3dKs",
+      "path": "BTN%20RFI/2s3dKs.gtoc"
+    },
+    {
+      "name": "BTN RFI · 2s3dQc",
+      "path": "BTN%20RFI/2s3dQc.gtoc"
+    },
+    {
+      "name": "BTN RFI · 2s3s4s",
+      "path": "BTN%20RFI/2s3s4s.gtoc"
+    },
+    {
+      "name": "BTN RFI · 2s3s9d",
+      "path": "BTN%20RFI/2s3s9d.gtoc"
+    },
+    {
+      "name": "BTN RFI · 2s4d5c",
+      "path": "BTN%20RFI/2s4d5c.gtoc"
+    },
+    {
+      "name": "BTN RFI · 2s4d9c",
+      "path": "BTN%20RFI/2s4d9c.gtoc"
+    },
+    {
+      "name": "BTN RFI · 2s4s7d",
+      "path": "BTN%20RFI/2s4s7d.gtoc"
+    },
+    {
+      "name": "BTN RFI · 2s5d6s",
+      "path": "BTN%20RFI/2s5d6s.gtoc"
+    },
+    {
+      "name": "BTN RFI · 2s5dJs",
+      "path": "BTN%20RFI/2s5dJs.gtoc"
+    },
+    {
+      "name": "BTN RFI · 2s5dTc",
+      "path": "BTN%20RFI/2s5dTc.gtoc"
+    },
+    {
+      "name": "BTN RFI · 2s6dJc",
+      "path": "BTN%20RFI/2s6dJc.gtoc"
+    },
+    {
+      "name": "BTN RFI · 2s6s8d",
+      "path": "BTN%20RFI/2s6s8d.gtoc"
+    },
+    {
+      "name": "BTN RFI · 2s6sQd",
+      "path": "BTN%20RFI/2s6sQd.gtoc"
+    },
+    {
+      "name": "BTN RFI · 2s7d9s",
+      "path": "BTN%20RFI/2s7d9s.gtoc"
+    },
+    {
+      "name": "BTN RFI · 2s7dAs",
+      "path": "BTN%20RFI/2s7dAs.gtoc"
+    },
+    {
+      "name": "BTN RFI · 2s7dTc",
+      "path": "BTN%20RFI/2s7dTc.gtoc"
+    },
+    {
+      "name": "BTN RFI · 2s8dAc",
+      "path": "BTN%20RFI/2s8dAc.gtoc"
+    },
+    {
+      "name": "BTN RFI · 2s8dKc",
+      "path": "BTN%20RFI/2s8dKc.gtoc"
+    },
+    {
+      "name": "BTN RFI · 2s8dTc",
+      "path": "BTN%20RFI/2s8dTc.gtoc"
+    },
+    {
+      "name": "BTN RFI · 2s8sTs",
+      "path": "BTN%20RFI/2s8sTs.gtoc"
+    },
+    {
+      "name": "BTN RFI · 2sJdQs",
+      "path": "BTN%20RFI/2sJdQs.gtoc"
+    },
+    {
+      "name": "BTN RFI · 2sQsKd",
+      "path": "BTN%20RFI/2sQsKd.gtoc"
+    },
+    {
+      "name": "BTN RFI · 2sTdQc",
+      "path": "BTN%20RFI/2sTdQc.gtoc"
+    },
+    {
+      "name": "BTN RFI · 3d4s5s",
+      "path": "BTN%20RFI/3d4s5s.gtoc"
+    },
+    {
+      "name": "BTN RFI · 3d5s8s",
+      "path": "BTN%20RFI/3d5s8s.gtoc"
+    },
+    {
+      "name": "BTN RFI · 3d6sAs",
+      "path": "BTN%20RFI/3d6sAs.gtoc"
+    },
+    {
+      "name": "BTN RFI · 3d8sJs",
+      "path": "BTN%20RFI/3d8sJs.gtoc"
+    },
+    {
+      "name": "BTN RFI · 3dJsAs",
+      "path": "BTN%20RFI/3dJsAs.gtoc"
+    },
+    {
+      "name": "BTN RFI · 3dQsKs",
+      "path": "BTN%20RFI/3dQsKs.gtoc"
+    },
+    {
+      "name": "BTN RFI · 3s3d8s",
+      "path": "BTN%20RFI/3s3d8s.gtoc"
+    },
+    {
+      "name": "BTN RFI · 3s3dJc",
+      "path": "BTN%20RFI/3s3dJc.gtoc"
+    },
+    {
+      "name": "BTN RFI · 3s4dAc",
+      "path": "BTN%20RFI/3s4dAc.gtoc"
+    },
+    {
+      "name": "BTN RFI · 3s4dJc",
+      "path": "BTN%20RFI/3s4dJc.gtoc"
+    },
+    {
+      "name": "BTN RFI · 3s4dKs",
+      "path": "BTN%20RFI/3s4dKs.gtoc"
+    },
+    {
+      "name": "BTN RFI · 3s4s6s",
+      "path": "BTN%20RFI/3s4s6s.gtoc"
+    },
+    {
+      "name": "BTN RFI · 3s5dAc",
+      "path": "BTN%20RFI/3s5dAc.gtoc"
+    },
+    {
+      "name": "BTN RFI · 3s5sJd",
+      "path": "BTN%20RFI/3s5sJd.gtoc"
+    },
+    {
+      "name": "BTN RFI · 3s6dKc",
+      "path": "BTN%20RFI/3s6dKc.gtoc"
+    },
+    {
+      "name": "BTN RFI · 3s6s9d",
+      "path": "BTN%20RFI/3s6s9d.gtoc"
+    },
+    {
+      "name": "BTN RFI · 3s7d8c",
+      "path": "BTN%20RFI/3s7d8c.gtoc"
+    },
+    {
+      "name": "BTN RFI · 3s7d8s",
+      "path": "BTN%20RFI/3s7d8s.gtoc"
+    },
+    {
+      "name": "BTN RFI · 3s7dAc",
+      "path": "BTN%20RFI/3s7dAc.gtoc"
+    },
+    {
+      "name": "BTN RFI · 3s7dQc",
+      "path": "BTN%20RFI/3s7dQc.gtoc"
+    },
+    {
+      "name": "BTN RFI · 3s7sAd",
+      "path": "BTN%20RFI/3s7sAd.gtoc"
+    },
+    {
+      "name": "BTN RFI · 3s7sJs",
+      "path": "BTN%20RFI/3s7sJs.gtoc"
+    },
+    {
+      "name": "BTN RFI · 3s8d9c",
+      "path": "BTN%20RFI/3s8d9c.gtoc"
+    },
+    {
+      "name": "BTN RFI · 3s9dTc",
+      "path": "BTN%20RFI/3s9dTc.gtoc"
+    },
+    {
+      "name": "BTN RFI · 3s9sQs",
+      "path": "BTN%20RFI/3s9sQs.gtoc"
+    },
+    {
+      "name": "BTN RFI · 3sQsAs",
+      "path": "BTN%20RFI/3sQsAs.gtoc"
+    },
+    {
+      "name": "BTN RFI · 3sTdAc",
+      "path": "BTN%20RFI/3sTdAc.gtoc"
+    },
+    {
+      "name": "BTN RFI · 3sTsKd",
+      "path": "BTN%20RFI/3sTsKd.gtoc"
+    },
+    {
+      "name": "BTN RFI · 4d5sAs",
+      "path": "BTN%20RFI/4d5sAs.gtoc"
+    },
+    {
+      "name": "BTN RFI · 4d5sTs",
+      "path": "BTN%20RFI/4d5sTs.gtoc"
+    },
+    {
+      "name": "BTN RFI · 4d6s8s",
+      "path": "BTN%20RFI/4d6s8s.gtoc"
+    },
+    {
+      "name": "BTN RFI · 4d7sQs",
+      "path": "BTN%20RFI/4d7sQs.gtoc"
+    },
+    {
+      "name": "BTN RFI · 4d8s9s",
+      "path": "BTN%20RFI/4d8s9s.gtoc"
+    },
+    {
+      "name": "BTN RFI · 4d9sJs",
+      "path": "BTN%20RFI/4d9sJs.gtoc"
+    },
+    {
+      "name": "BTN RFI · 4s4d3c",
+      "path": "BTN%20RFI/4s4d3c.gtoc"
+    },
+    {
+      "name": "BTN RFI · 4s4dKc",
+      "path": "BTN%20RFI/4s4dKc.gtoc"
+    },
+    {
+      "name": "BTN RFI · 4s5dKc",
+      "path": "BTN%20RFI/4s5dKc.gtoc"
+    },
+    {
+      "name": "BTN RFI · 4s5dKs",
+      "path": "BTN%20RFI/4s5dKs.gtoc"
+    },
+    {
+      "name": "BTN RFI · 4s5sKd",
+      "path": "BTN%20RFI/4s5sKd.gtoc"
+    },
+    {
+      "name": "BTN RFI · 4s6d7s",
+      "path": "BTN%20RFI/4s6d7s.gtoc"
+    },
+    {
+      "name": "BTN RFI · 4s6d9c",
+      "path": "BTN%20RFI/4s6d9c.gtoc"
+    },
+    {
+      "name": "BTN RFI · 4s6dAc",
+      "path": "BTN%20RFI/4s6dAc.gtoc"
+    },
+    {
+      "name": "BTN RFI · 4s6dKc",
+      "path": "BTN%20RFI/4s6dKc.gtoc"
+    },
+    {
+      "name": "BTN RFI · 4s6dQc",
+      "path": "BTN%20RFI/4s6dQc.gtoc"
+    },
+    {
+      "name": "BTN RFI · 4s6sJs",
+      "path": "BTN%20RFI/4s6sJs.gtoc"
+    },
+    {
+      "name": "BTN RFI · 4s7d8c",
+      "path": "BTN%20RFI/4s7d8c.gtoc"
+    },
+    {
+      "name": "BTN RFI · 4s7sTd",
+      "path": "BTN%20RFI/4s7sTd.gtoc"
+    },
+    {
+      "name": "BTN RFI · 4s8dJc",
+      "path": "BTN%20RFI/4s8dJc.gtoc"
+    },
+    {
+      "name": "BTN RFI · 4s8dQc",
+      "path": "BTN%20RFI/4s8dQc.gtoc"
+    },
+    {
+      "name": "BTN RFI · 4s9dQc",
+      "path": "BTN%20RFI/4s9dQc.gtoc"
+    },
+    {
+      "name": "BTN RFI · 4s9sJs",
+      "path": "BTN%20RFI/4s9sJs.gtoc"
+    },
+    {
+      "name": "BTN RFI · 4sJdQc",
+      "path": "BTN%20RFI/4sJdQc.gtoc"
+    },
+    {
+      "name": "BTN RFI · 4sTdJc",
+      "path": "BTN%20RFI/4sTdJc.gtoc"
+    },
+    {
+      "name": "BTN RFI · 4sTsAd",
+      "path": "BTN%20RFI/4sTsAd.gtoc"
+    },
+    {
+      "name": "BTN RFI · 5d6s7s",
+      "path": "BTN%20RFI/5d6s7s.gtoc"
+    },
+    {
+      "name": "BTN RFI · 5d6s8s",
+      "path": "BTN%20RFI/5d6s8s.gtoc"
+    },
+    {
+      "name": "BTN RFI · 5d7s8s",
+      "path": "BTN%20RFI/5d7s8s.gtoc"
+    },
+    {
+      "name": "BTN RFI · 5d7s9s",
+      "path": "BTN%20RFI/5d7s9s.gtoc"
+    },
+    {
+      "name": "BTN RFI · 5dJsQs",
+      "path": "BTN%20RFI/5dJsQs.gtoc"
+    },
+    {
+      "name": "BTN RFI · 5s5d7c",
+      "path": "BTN%20RFI/5s5d7c.gtoc"
+    },
+    {
+      "name": "BTN RFI · 5s6d8s",
+      "path": "BTN%20RFI/5s6d8s.gtoc"
+    },
+    {
+      "name": "BTN RFI · 5s6dAc",
+      "path": "BTN%20RFI/5s6dAc.gtoc"
+    },
+    {
+      "name": "BTN RFI · 5s6dJc",
+      "path": "BTN%20RFI/5s6dJc.gtoc"
+    },
+    {
+      "name": "BTN RFI · 5s6sKs",
+      "path": "BTN%20RFI/5s6sKs.gtoc"
+    },
+    {
+      "name": "BTN RFI · 5s7d9s",
+      "path": "BTN%20RFI/5s7d9s.gtoc"
+    },
+    {
+      "name": "BTN RFI · 5s7sAs",
+      "path": "BTN%20RFI/5s7sAs.gtoc"
+    },
+    {
+      "name": "BTN RFI · 5s7sQd",
+      "path": "BTN%20RFI/5s7sQd.gtoc"
+    },
+    {
+      "name": "BTN RFI · 5s8d9c",
+      "path": "BTN%20RFI/5s8d9c.gtoc"
+    },
+    {
+      "name": "BTN RFI · 5s8sAs",
+      "path": "BTN%20RFI/5s8sAs.gtoc"
+    },
+    {
+      "name": "BTN RFI · 5s9dKc",
+      "path": "BTN%20RFI/5s9dKc.gtoc"
+    },
+    {
+      "name": "BTN RFI · 5s9dQs",
+      "path": "BTN%20RFI/5s9dQs.gtoc"
+    },
+    {
+      "name": "BTN RFI · 5s9sQd",
+      "path": "BTN%20RFI/5s9sQd.gtoc"
+    },
+    {
+      "name": "BTN RFI · 5s9sTd",
+      "path": "BTN%20RFI/5s9sTd.gtoc"
+    },
+    {
+      "name": "BTN RFI · 5sJsAd",
+      "path": "BTN%20RFI/5sJsAd.gtoc"
+    },
+    {
+      "name": "BTN RFI · 5sTdAc",
+      "path": "BTN%20RFI/5sTdAc.gtoc"
+    },
+    {
+      "name": "BTN RFI · 5sTdKs",
+      "path": "BTN%20RFI/5sTdKs.gtoc"
+    },
+    {
+      "name": "BTN RFI · 5sTdQc",
+      "path": "BTN%20RFI/5sTdQc.gtoc"
+    },
+    {
+      "name": "BTN RFI · 5sTsQd",
+      "path": "BTN%20RFI/5sTsQd.gtoc"
+    },
+    {
+      "name": "BTN RFI · 6dTsAs",
+      "path": "BTN%20RFI/6dTsAs.gtoc"
+    },
+    {
+      "name": "BTN RFI · 6s6d8s",
+      "path": "BTN%20RFI/6s6d8s.gtoc"
+    },
+    {
+      "name": "BTN RFI · 6s6d9c",
+      "path": "BTN%20RFI/6s6d9c.gtoc"
+    },
+    {
+      "name": "BTN RFI · 6s6d9s",
+      "path": "BTN%20RFI/6s6d9s.gtoc"
+    },
+    {
+      "name": "BTN RFI · 6s6dJs",
+      "path": "BTN%20RFI/6s6dJs.gtoc"
+    },
+    {
+      "name": "BTN RFI · 6s7dAc",
+      "path": "BTN%20RFI/6s7dAc.gtoc"
+    },
+    {
+      "name": "BTN RFI · 6s7dTc",
+      "path": "BTN%20RFI/6s7dTc.gtoc"
+    },
+    {
+      "name": "BTN RFI · 6s7sKd",
+      "path": "BTN%20RFI/6s7sKd.gtoc"
+    },
+    {
+      "name": "BTN RFI · 6s8d9c",
+      "path": "BTN%20RFI/6s8d9c.gtoc"
+    },
+    {
+      "name": "BTN RFI · 6s8dQs",
+      "path": "BTN%20RFI/6s8dQs.gtoc"
+    },
+    {
+      "name": "BTN RFI · 6s8dTs",
+      "path": "BTN%20RFI/6s8dTs.gtoc"
+    },
+    {
+      "name": "BTN RFI · 6s9dTs",
+      "path": "BTN%20RFI/6s9dTs.gtoc"
+    },
+    {
+      "name": "BTN RFI · 6s9sAs",
+      "path": "BTN%20RFI/6s9sAs.gtoc"
+    },
+    {
+      "name": "BTN RFI · 6sJdKs",
+      "path": "BTN%20RFI/6sJdKs.gtoc"
+    },
+    {
+      "name": "BTN RFI · 6sQdAc",
+      "path": "BTN%20RFI/6sQdAc.gtoc"
+    },
+    {
+      "name": "BTN RFI · 6sQsKs",
+      "path": "BTN%20RFI/6sQsKs.gtoc"
+    },
+    {
+      "name": "BTN RFI · 6sTdJc",
+      "path": "BTN%20RFI/6sTdJc.gtoc"
+    },
+    {
+      "name": "BTN RFI · 7dKsAs",
+      "path": "BTN%20RFI/7dKsAs.gtoc"
+    },
+    {
+      "name": "BTN RFI · 7dQsKs",
+      "path": "BTN%20RFI/7dQsKs.gtoc"
+    },
+    {
+      "name": "BTN RFI · 7s7dQc",
+      "path": "BTN%20RFI/7s7dQc.gtoc"
+    },
+    {
+      "name": "BTN RFI · 7s7dTs",
+      "path": "BTN%20RFI/7s7dTs.gtoc"
+    },
+    {
+      "name": "BTN RFI · 7s8dJc",
+      "path": "BTN%20RFI/7s8dJc.gtoc"
+    },
+    {
+      "name": "BTN RFI · 7s8sTd",
+      "path": "BTN%20RFI/7s8sTd.gtoc"
+    },
+    {
+      "name": "BTN RFI · 7s9dJc",
+      "path": "BTN%20RFI/7s9dJc.gtoc"
+    },
+    {
+      "name": "BTN RFI · 7s9sKs",
+      "path": "BTN%20RFI/7s9sKs.gtoc"
+    },
+    {
+      "name": "BTN RFI · 7sQdAs",
+      "path": "BTN%20RFI/7sQdAs.gtoc"
+    },
+    {
+      "name": "BTN RFI · 7sQsAd",
+      "path": "BTN%20RFI/7sQsAd.gtoc"
+    },
+    {
+      "name": "BTN RFI · 7sQsKd",
+      "path": "BTN%20RFI/7sQsKd.gtoc"
+    },
+    {
+      "name": "BTN RFI · 7sTdAc",
+      "path": "BTN%20RFI/7sTdAc.gtoc"
+    },
+    {
+      "name": "BTN RFI · 8dKsAs",
+      "path": "BTN%20RFI/8dKsAs.gtoc"
+    },
+    {
+      "name": "BTN RFI · 8s8d3s",
+      "path": "BTN%20RFI/8s8d3s.gtoc"
+    },
+    {
+      "name": "BTN RFI · 8s8dTc",
+      "path": "BTN%20RFI/8s8dTc.gtoc"
+    },
+    {
+      "name": "BTN RFI · 8s9dTs",
+      "path": "BTN%20RFI/8s9dTs.gtoc"
+    },
+    {
+      "name": "BTN RFI · 8s9sAd",
+      "path": "BTN%20RFI/8s9sAd.gtoc"
+    },
+    {
+      "name": "BTN RFI · 8sJdKc",
+      "path": "BTN%20RFI/8sJdKc.gtoc"
+    },
+    {
+      "name": "BTN RFI · 8sKsAd",
+      "path": "BTN%20RFI/8sKsAd.gtoc"
+    },
+    {
+      "name": "BTN RFI · 8sTdJs",
+      "path": "BTN%20RFI/8sTdJs.gtoc"
+    },
+    {
+      "name": "BTN RFI · 9dTsJs",
+      "path": "BTN%20RFI/9dTsJs.gtoc"
+    },
+    {
+      "name": "BTN RFI · 9s9d3c",
+      "path": "BTN%20RFI/9s9d3c.gtoc"
+    },
+    {
+      "name": "BTN RFI · 9s9d3s",
+      "path": "BTN%20RFI/9s9d3s.gtoc"
+    },
+    {
+      "name": "BTN RFI · 9s9dAc",
+      "path": "BTN%20RFI/9s9dAc.gtoc"
+    },
+    {
+      "name": "BTN RFI · 9sJdQc",
+      "path": "BTN%20RFI/9sJdQc.gtoc"
+    },
+    {
+      "name": "BTN RFI · 9sKdAs",
+      "path": "BTN%20RFI/9sKdAs.gtoc"
+    },
+    {
+      "name": "BTN RFI · 9sQsAd",
+      "path": "BTN%20RFI/9sQsAd.gtoc"
+    },
+    {
+      "name": "BTN RFI · 9sQsKd",
+      "path": "BTN%20RFI/9sQsKd.gtoc"
+    },
+    {
+      "name": "BTN RFI · 9sTsAd",
+      "path": "BTN%20RFI/9sTsAd.gtoc"
+    },
+    {
+      "name": "BTN RFI · AsAd5c",
+      "path": "BTN%20RFI/AsAd5c.gtoc"
+    },
+    {
+      "name": "BTN RFI · AsAdAc",
+      "path": "BTN%20RFI/AsAdAc.gtoc"
+    },
+    {
+      "name": "BTN RFI · AsAdJs",
+      "path": "BTN%20RFI/AsAdJs.gtoc"
+    },
+    {
+      "name": "BTN RFI · JdQsAs",
+      "path": "BTN%20RFI/JdQsAs.gtoc"
+    },
+    {
+      "name": "BTN RFI · JsJd4c",
+      "path": "BTN%20RFI/JsJd4c.gtoc"
+    },
+    {
+      "name": "BTN RFI · JsJd5c",
+      "path": "BTN%20RFI/JsJd5c.gtoc"
+    },
+    {
+      "name": "BTN RFI · JsJd7c",
+      "path": "BTN%20RFI/JsJd7c.gtoc"
+    },
+    {
+      "name": "BTN RFI · JsKsAd",
+      "path": "BTN%20RFI/JsKsAd.gtoc"
+    },
+    {
+      "name": "BTN RFI · JsQdKc",
+      "path": "BTN%20RFI/JsQdKc.gtoc"
+    },
+    {
+      "name": "BTN RFI · KsKd4s",
+      "path": "BTN%20RFI/KsKd4s.gtoc"
+    },
+    {
+      "name": "BTN RFI · KsKd6c",
+      "path": "BTN%20RFI/KsKd6c.gtoc"
+    },
+    {
+      "name": "BTN RFI · KsKd9c",
+      "path": "BTN%20RFI/KsKd9c.gtoc"
+    },
+    {
+      "name": "BTN RFI · KsKdAs",
+      "path": "BTN%20RFI/KsKdAs.gtoc"
+    },
+    {
+      "name": "BTN RFI · KsKdTc",
+      "path": "BTN%20RFI/KsKdTc.gtoc"
+    },
+    {
+      "name": "BTN RFI · QsKdAs",
+      "path": "BTN%20RFI/QsKdAs.gtoc"
+    },
+    {
+      "name": "BTN RFI · QsQd3c",
+      "path": "BTN%20RFI/QsQd3c.gtoc"
+    },
+    {
+      "name": "BTN RFI · QsQd8s",
+      "path": "BTN%20RFI/QsQd8s.gtoc"
+    },
+    {
+      "name": "BTN RFI · TdJsQs",
+      "path": "BTN%20RFI/TdJsQs.gtoc"
+    },
+    {
+      "name": "BTN RFI · TsJsKs",
+      "path": "BTN%20RFI/TsJsKs.gtoc"
+    },
+    {
+      "name": "BTN RFI · TsTd5c",
+      "path": "BTN%20RFI/TsTd5c.gtoc"
+    },
+    {
+      "name": "BTN RFI · TsTdTc",
+      "path": "BTN%20RFI/TsTdTc.gtoc"
+    },
+    {
+      "name": "SB RFI · 2s2d6c",
+      "path": "SB%20RFI/2s2d6c.gtoc"
+    },
+    {
+      "name": "SB RFI · 2s2dTc",
+      "path": "SB%20RFI/2s2dTc.gtoc"
+    },
+    {
+      "name": "SB RFI · 3s3d8s",
+      "path": "SB%20RFI/3s3d8s.gtoc"
+    },
+    {
+      "name": "SB RFI · 3s3dJc",
+      "path": "SB%20RFI/3s3dJc.gtoc"
+    },
+    {
+      "name": "SB RFI · 4s4d3c",
+      "path": "SB%20RFI/4s4d3c.gtoc"
+    },
+    {
+      "name": "SB RFI · 4s4dKc",
+      "path": "SB%20RFI/4s4dKc.gtoc"
+    },
+    {
+      "name": "SB RFI · 5s5d7c",
+      "path": "SB%20RFI/5s5d7c.gtoc"
+    },
+    {
+      "name": "SB RFI · 6s6d8s",
+      "path": "SB%20RFI/6s6d8s.gtoc"
+    },
+    {
+      "name": "SB RFI · 6s6d9c",
+      "path": "SB%20RFI/6s6d9c.gtoc"
+    },
+    {
+      "name": "SB RFI · 6s6d9s",
+      "path": "SB%20RFI/6s6d9s.gtoc"
+    },
+    {
+      "name": "SB RFI · 6s6dJs",
+      "path": "SB%20RFI/6s6dJs.gtoc"
+    },
+    {
+      "name": "SB RFI · 7s7dQc",
+      "path": "SB%20RFI/7s7dQc.gtoc"
+    },
+    {
+      "name": "SB RFI · 7s7dTs",
+      "path": "SB%20RFI/7s7dTs.gtoc"
+    },
+    {
+      "name": "SB RFI · 8s8d3s",
+      "path": "SB%20RFI/8s8d3s.gtoc"
+    },
+    {
+      "name": "SB RFI · 8s8dTc",
+      "path": "SB%20RFI/8s8dTc.gtoc"
+    },
+    {
+      "name": "SB RFI · 9s9d3c",
+      "path": "SB%20RFI/9s9d3c.gtoc"
+    },
+    {
+      "name": "SB RFI · 9s9d3s",
+      "path": "SB%20RFI/9s9d3s.gtoc"
+    },
+    {
+      "name": "SB RFI · 9s9dAc",
+      "path": "SB%20RFI/9s9dAc.gtoc"
+    },
+    {
+      "name": "SB RFI · AsAdAc",
+      "path": "SB%20RFI/AsAdAc.gtoc"
+    },
+    {
+      "name": "SB RFI · TsTdTc",
+      "path": "SB%20RFI/TsTdTc.gtoc"
+    }
+  ]
+}
