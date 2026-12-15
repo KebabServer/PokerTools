@@ -61,6 +61,12 @@ test('weighted physical deals, RNG boundaries and flop conditional reach',()=>{
   assert.equal(config.pot,200);assert.equal(config.stack,50)
   assert.equal(config.nativeTrainerSizing.allInLimit,15)
   assert.equal(config.weights0[oop],.5625)
+  assert.equal(config.memoryLimitBytes,1024*1024*1024)
+  assert.equal(config.preparationLimitBytes,config.memoryLimitBytes)
+  const large=turnConfig(c,[...c.board,card('2c')],range,50,false,2048)
+  assert.equal(large.memoryLimitBytes,2048*1024*1024)
+  assert.equal(large.preparationLimitBytes,large.memoryLimitBytes)
+  assert.throws(()=>turnConfig(c,[...c.board,card('2c')],range,50,false,0),/memory budget/)
   const raked=portable();raked.rules.rakePercent=5
   const restricted=validatePortable(raked)
   assert.deepEqual(turnConfig(restricted,[...restricted.board,card('2c')],restricted.ranges,0,false).trainerRake,{percent:5,cap:0})

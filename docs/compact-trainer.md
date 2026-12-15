@@ -88,3 +88,14 @@ saved decisions. Manual review remains open until closed, even while the
 villain acts or a new hero decision is made. The normal automatic feedback
 timeout still applies when not reviewing. Review works even with feedback
 duration set to zero and after the hand ends. No solver rerun is needed.
+
+## Turn solver memory
+
+The default worker memory budget is 1 GiB (previously 512 MiB). Options →
+Turn solver memory offers 512 MiB and 1, 2, 3 or 4 GiB. The setting is saved
+locally and captured on the next deal, controlling both peak preparation
+and resident solver memory admission limits. Larger budgets do not reserve
+that much RAM upfront and do not bypass the solver's independent tree and
+WebAssembly limits. Only use higher settings on devices with enough free
+memory. If a solve exceeds a limit the hand ends explicitly rather than
+changing its betting tree or strategy. No automatic reduction of sizings.

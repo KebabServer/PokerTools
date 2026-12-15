@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { evaluate } from './cards.ts'
 import { actionLoss, dealTrainer, decodeTrainer, drawCard, normalizedMix, propagateFlop, rngTarget,
-  trainerCard, trainerCombos, turnConfig, weightedIndex, type Pair, type TrainerAction, type TrainerCapture,
+  trainerCard, trainerCombos, turnConfig, trainerMemoryOptions, trainerDefaultMemoryMiB, weightedIndex, type Pair, type TrainerAction, type TrainerCapture,
   type TrainerRow } from './compactTrainer.ts'
 import { chipCounts, chipDenominations, chipColors, chipScales, describeTrainerAction, trainerTableAmounts,
   trainerSettlement, trainerFeedbackBands, type DisplayAction } from './trainerPresentation.js'
@@ -11,7 +11,7 @@ type Decision={player:0|1;actions:TrainerAction[];row:TrainerRow}
 type RemoteNode=({kind:'decision';committed:Pair<number>}&Decision)|{kind:'chance';runouts:{card:number;child:number}[]}|{kind:'terminal';winner:number|null}
 type WorkerReply={type:'result';node:RemoteNode;iteration?:number;exploitability?:number;pot?:number}
 type Source={name:string;read:()=>Promise<ArrayBuffer>}
-type Settings={hero:'0'|'1'|'random';target:number;iterations:number;delay:number;threshold:number;invert:boolean;bb:number;showBB:boolean;feedbackSeconds:number}
+type Settings={hero:'0'|'1'|'random';target:number;iterations:number;delay:number;threshold:number;invert:boolean;bb:number;showBB:boolean;feedbackSeconds:number;memoryMiB:number}
 type HistoryEntry={text:string;street?:boolean}|{player:0|1;action:DisplayAction;reviewIndex?:number}
 type Hand={capture:TrainerCapture;name:string;hero:0|1;hands:Pair<number>;board:number[];ranges:Pair<Float64Array>;
   committed:Pair<number>;streetBase:number;flopNode:number;turnBase:number;onTurn:boolean;ipAggressor:boolean;decision:Decision|null;
@@ -20,7 +20,7 @@ type Hand={capture:TrainerCapture;name:string;hero:0|1;hands:Pair<number>;board:
 type Feedback={actions:TrainerAction[];displays:DisplayAction[];row:TrainerRow;chosen:number;target:number;roll:number;loss:number|null;grade:string;inverted:boolean;board:number[];combo:number;pot:number;sequence:number}
 type Stats={hands:number;terminal:number;decisions:number;hits:number;errors:number;evCount:number;loss:number}
 const initialStats:Stats={hands:0,terminal:0,decisions:0,hits:0,errors:0,evCount:0,loss:0}
-const defaults:Settings={hero:'random',target:.2,iterations:2000,delay:2,threshold:1,invert:true,bb:10,showBB:false,feedbackSeconds:5}
+const defaults:Settings={hero:'random',target:.2,iterations:2000,delay:2,threshold:1,invert:true,bb:10,showBB:false,feedbackSeconds:5,memoryMiB:trainerDefaultMemoryMiB}
 const delay=(ms:number)=>new Promise<void>(resolve=>setTimeout(resolve,ms))
 const message=(e:unknown)=>e instanceof Error?e.message:String(e)
 function Card({id,hidden=false}:{id:number;hidden?:boolean}){
@@ -46,7 +46,7 @@ function startingSettings(userId:string):Settings{
     if(!s||typeof s!=='object')return defaults
     const value={...defaults,...s}
     if(!['0','1','random'].includes(value.hero)||![value.target,value.iterations,value.delay,value.threshold,value.bb].every(Number.isFinite)||
-       value.target<0||value.iterations<1||value.iterations>100000||value.delay<0||value.delay>30||value.threshold<0||value.threshold>100||value.bb<=0||!Number.isFinite(value.feedbackSeconds)||value.feedbackSeconds<0||value.feedbackSeconds>60)return defaults
+       value.target<0||value.iterations<1||value.iterations>100000||value.delay<0||value.delay>30||value.threshold<0||value.threshold>100||value.bb<=0||!Number.isFinite(value.feedbackSeconds)||value.feedbackSeconds<0||value.feedbackSeconds>60||!trainerMemoryOptions.some(n=>n===value.memoryMiB))return defaults
     return value
   }catch{return defaults}
 }
@@ -135,7 +135,12 @@ export default function CompactTrainer({userId}:{userId:string}){
         if(token!==generation.current){done();reject(Error('Cancelled'));return}
         if(m.type==='progress'){h.status='Solving turn · '+m.iteration+' iterations · '+(100*m.exploitability/m.pot).toFixed(3)+'% exploitability';publish(h);return}
         done()
-        if(m.type==='error')reject(Error(m.message))
+        if(m.type==='error'){
+          const detail=String(m.message)
+          const hint=/memory budget|memory limit/i.test(detail)&&!detail.includes('WebAssembly linear memory')?
+            ' Increase Options → Turn solver memory and deal a new hand if your device has sufficient RAM.':''
+          reject(Error(detail+hint))
+        }
         else if(m.type==='result')resolve(m as WorkerReply)
         else reject(Error('Unexpected solver reply'))
       }
@@ -166,7 +171,7 @@ export default function CompactTrainer({userId}:{userId:string}){
     h.board.push(drawCard(h.board,h.hands));h.history.push({text:'Turn · '+trainerCard(h.board[3]),street:true})
     h.streetBase=h.committed[0];h.lastActions=[null,null]
     h.turnBase=h.committed[0];h.onTurn=true;h.decision=null;h.status='Preparing conditional turn solve';publish(h)
-    const config=turnConfig(h.capture,h.board,h.ranges,h.turnBase,h.ipAggressor)
+    const config=turnConfig(h.capture,h.board,h.ranges,h.turnBase,h.ipAggressor,h.settings.memoryMiB)
     const reply=await request(h,token,{type:'start',config,max:h.settings.iterations,target:h.settings.target})
     if(reply.exploitability!==undefined&&reply.pot){
       const pct=100*reply.exploitability/reply.pot
@@ -223,8 +228,8 @@ export default function CompactTrainer({userId}:{userId:string}){
   async function deal(){
     if(!sources.length)return
     if(!Number.isFinite(settings.target)||settings.target<0||!Number.isInteger(settings.iterations)||settings.iterations<1||settings.iterations>100000||
-       !Number.isFinite(settings.delay)||settings.delay<0||settings.delay>30||!Number.isFinite(settings.threshold)||settings.threshold<0||settings.threshold>100||!Number.isFinite(settings.bb)||settings.bb<=0||!Number.isFinite(settings.feedbackSeconds)||settings.feedbackSeconds<0||settings.feedbackSeconds>60){
-      setError('Check trainer options: positive iteration cap / BB, valid target, delay 0–30 and threshold 0–100.');return
+       !Number.isFinite(settings.delay)||settings.delay<0||settings.delay>30||!Number.isFinite(settings.threshold)||settings.threshold<0||settings.threshold>100||!Number.isFinite(settings.bb)||settings.bb<=0||!Number.isFinite(settings.feedbackSeconds)||settings.feedbackSeconds<0||settings.feedbackSeconds>60||!trainerMemoryOptions.some(n=>n===settings.memoryMiB)){
+      setError('Check trainer options: positive iteration cap / BB, valid target, memory budget, delay 0–30 and threshold 0–100.');return
     }
     const token=++generation.current;stopWorker();live.current=null;setView(null);setReviews([]);setReviewIndex(null);setAutoVisible(false);scrollReview.current=false;setError('');setLoading(true)
     try{
@@ -333,6 +338,9 @@ export default function CompactTrainer({userId}:{userId:string}){
         <label>Hero<select value={settings.hero} onChange={e=>setSettings(s=>({...s,hero:e.target.value as Settings['hero']}))}><option value="random">Random</option><option value="0">OOP</option><option value="1">IP</option></select></label>
         <label>Turn exploitability (%)<input type="number" min="0" step=".1" value={settings.target} onChange={e=>setSettings(s=>({...s,target:Number(e.target.value)}))}/></label>
         <label>Turn iteration cap<input type="number" min="1" max="100000" value={settings.iterations} onChange={e=>setSettings(s=>({...s,iterations:Number(e.target.value)}))}/></label>
+        <label>Turn solver memory<select value={settings.memoryMiB} onChange={e=>setSettings(s=>({...s,memoryMiB:Number(e.target.value)}))}>
+          {trainerMemoryOptions.map(n=><option key={n} value={n}>{n<1024?n+' MiB':n/1024+' GiB'}{n===trainerDefaultMemoryMiB?' (default)':''}</option>)}
+        </select><small>Higher limits need more available RAM; applies to the next hand.</small></label>
         <label>Villain delay (s)<input type="number" min="0" max="30" step=".5" value={settings.delay} onChange={e=>setSettings(s=>({...s,delay:Number(e.target.value)}))}/></label>
         <label>Mixing threshold (%)<input type="number" min="0" max="100" step=".5" value={settings.threshold} onChange={e=>setSettings(s=>({...s,threshold:Number(e.target.value)}))}/></label>
         <label>Chips per BB<input type="number" min="1" value={settings.bb} onChange={e=>setSettings(s=>({...s,bb:Number(e.target.value)}))}/></label>

@@ -196,7 +196,10 @@ export function propagateFlop(ranges:Pair<Float64Array>,node:TrainerNode,action:
   const next=ranges[node.player]
   for(let id=0;id<1326;id++)if(next[id]>0)next[id]*=node.rows.get(id)?.mix[action]??0
 }
-export function turnConfig(capture:TrainerCapture,board:number[],ranges:Pair<Float64Array>,invested:number,ipAggressor:boolean){
+export const trainerMemoryOptions=[512,1024,2048,3072,4096] as const
+export const trainerDefaultMemoryMiB=1024
+export function turnConfig(capture:TrainerCapture,board:number[],ranges:Pair<Float64Array>,invested:number,ipAggressor:boolean,memoryMiB:number=trainerDefaultMemoryMiB){
+  if(!trainerMemoryOptions.some(n=>n===memoryMiB))fail('Invalid turn solver memory budget')
   if(capture.continuationProblem)fail(capture.continuationProblem)
   const r=capture.rules,stack=r.stack-invested
   if(board.length!==4||!validInt(invested,0,r.stack-1)||stack<=0)fail('Invalid turn entry')
@@ -216,5 +219,5 @@ export function turnConfig(capture:TrainerCapture,board:number[],ranges:Pair<Flo
     nativeTrainerSizing:{allInLimit:Math.max(-stack,limit-invested),dont3bet:[false,!!r.turnDont3bet,!!r.riverDont3bet]},
     trainerRake:(r.rakePercent??0)>0?{percent:r.rakePercent!,cap:r.rakeCap??0}:null,
     useSuitIsomorphism:r.useSuitIsomorphism!==false,storageLayout:'compact',storagePrecision:'f32-regrets',
-    maxNodes:1000000,memoryLimitBytes:512*1024*1024,gtoAlgorithm:'dcfr',equilibrium:'gto'}
+    maxNodes:1000000,memoryLimitBytes:memoryMiB*1024*1024,preparationLimitBytes:memoryMiB*1024*1024,gtoAlgorithm:'dcfr',equilibrium:'gto'}
 }
